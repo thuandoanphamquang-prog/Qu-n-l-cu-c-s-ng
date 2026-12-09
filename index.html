@@ -3,7 +3,206 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Quản Lý Cuộc Sống - Thuận</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Thuận'life">
+  <meta name="theme-color" content="#0284c7">
+  <title>Thuận'life - Quản Lý Cuộc Sống</title>
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="icon.png">
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="icon.png">
+  <link id="dynamic-manifest" rel="manifest">
+
+  <!-- Script tự động tạo Icon Thuận'life 512x512, Manifest & Service Worker để cài đặt PWA không thanh địa chỉ -->
+  <script>
+    (function setupPWA() {
+      function generateThuanLifeIconDataURL() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+
+          // Nền xanh dương gradient bo góc
+          const grad = ctx.createLinearGradient(0, 0, 512, 512);
+          grad.addColorStop(0, '#0ea5e9');
+          grad.addColorStop(1, '#1d4ed8');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(0, 0, 512, 512, 112);
+          ctx.fill();
+
+          // Mái nhà trắng
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 26;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(85, 180);
+          ctx.lineTo(256, 68);
+          ctx.lineTo(427, 180);
+          ctx.stroke();
+
+          // Ống khói & đường dọc nhà
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.roundRect(346, 86, 26, 52, 8);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(116, 165);
+          ctx.lineTo(116, 275);
+          ctx.stroke();
+
+          // Dấu tích vàng lớn dưới đỉnh mái
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 22;
+          ctx.beginPath();
+          ctx.moveTo(222, 142);
+          ctx.lineTo(246, 166);
+          ctx.lineTo(286, 122);
+          ctx.stroke();
+
+          // Tia sáng góc phải trên
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.roundRect(408, 60, 14, 38, 7);
+          ctx.fill();
+          ctx.save();
+          ctx.translate(442, 96);
+          ctx.rotate(0.65);
+          ctx.roundRect(-7, -18, 14, 36, 7);
+          ctx.fill();
+          ctx.restore();
+
+          // Checklist bên trái
+          [184, 224, 264].forEach((y) => {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(156, y, 28, 28, 7);
+            ctx.fill();
+            ctx.strokeStyle = '#1d4ed8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(163, y + 14);
+            ctx.lineTo(169, y + 20);
+            ctx.lineTo(178, y + 9);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            ctx.beginPath();
+            ctx.roundRect(194, y + 9, 64, 10, 5);
+            ctx.fill();
+          });
+
+          // Lịch bên phải
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.roundRect(276, 174, 114, 104, 16);
+          ctx.fill();
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath();
+          ctx.roundRect(276, 174, 114, 28, [16, 16, 0, 0]);
+          ctx.fill();
+
+          // Vòng cung vàng ngăn cách
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.moveTo(85, 318);
+          ctx.quadraticCurveTo(256, 276, 427, 318);
+          ctx.quadraticCurveTo(256, 294, 85, 318);
+          ctx.fill();
+
+          // Đồng hồ tròn nhỏ
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(386, 264, 36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 7;
+          ctx.stroke();
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(386, 246);
+          ctx.lineTo(386, 264);
+          ctx.lineTo(400, 264);
+          ctx.stroke();
+
+          // Hai chiếc lá xanh bên trái
+          ctx.fillStyle = '#84cc16';
+          ctx.beginPath();
+          ctx.ellipse(92, 264, 16, 28, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.ellipse(122, 268, 15, 25, 0.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Chữ "Thuận'life"
+          ctx.font = 'italic 900 72px Inter, Arial, sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText("Thuận'", 62, 384);
+          ctx.fillStyle = '#facc15';
+          ctx.fillText("life", 322, 384);
+
+          // Vòng cung vàng dưới cùng
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.moveTo(105, 444);
+          ctx.quadraticCurveTo(256, 422, 407, 444);
+          ctx.quadraticCurveTo(256, 434, 105, 444);
+          ctx.fill();
+
+          return canvas.toDataURL('image/png');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      const generatedIcon = generateThuanLifeIconDataURL();
+      if (generatedIcon) {
+        document.getElementById('dynamic-favicon').href = generatedIcon;
+        document.getElementById('dynamic-apple-icon').href = generatedIcon;
+      }
+
+      const manifestObj = {
+        name: "Thuận'life - Quản Lý Cuộc Sống",
+        short_name: "Thuận'life",
+        description: "Siêu ứng dụng quản lý lịch trình, thói quen, mục tiêu và cuộc sống cá nhân",
+        start_url: window.location.href,
+        scope: "./",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#0284c7",
+        theme_color: "#0284c7",
+        icons: [
+          {
+            src: generatedIcon || "icon.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      document.getElementById('dynamic-manifest').href = URL.createObjectURL(manifestBlob);
+
+      // Đăng ký Service Worker tối giản để Chrome kích hoạt chế độ cài đặt Standalone (không thanh địa chỉ)
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+  </script>
   
   <!-- Tải Tailwind CSS ổn định -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -23,7 +222,7 @@
   <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
   <!-- Font chữ Inter hiện đại -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
     * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; box-sizing: border-box; }
@@ -65,7 +264,7 @@
 <body class="bg-slate-50 text-slate-800 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-200">
   <div id="initial-loader">
     <div class="spinner"></div>
-    <p style="margin-top: 12px; font-size: 14px; font-weight: 600; color: #64748b;">Đang khởi động không gian của Thuận...</p>
+    <p style="margin-top: 12px; font-size: 14px; font-weight: 600; color: #64748b;">Đang khởi động Thuận'life...</p>
   </div>
   <div id="root"></div>
 
@@ -103,8 +302,8 @@
     const SquaresFour = createIcon('ph-squares-four'); const Flame = createIcon('ph-flame');
     const Timer = createIcon('ph-timer'); const Play = createIcon('ph-play');
     const Pause = createIcon('ph-pause'); const MagnifyingGlass = createIcon('ph-magnifying-glass');
-    const Lock = createIcon('ph-lock-key'); const LockOpen = createIcon('ph-lock-key-open');
-    const ArrowRight = createIcon('ph-arrow-right');
+    const Lock = createIcon('ph-lock-key'); const DeviceMobile = createIcon('ph-device-mobile');
+    const ExportIcon = createIcon('ph-export');
 
     // Cơ chế lưu trữ kết hợp: LocalStorage (tức thì) + Google Sheets (Đám mây)
     const LOCAL_STORAGE_KEY = 'THUAN_PERSONAL_APP_V1';
@@ -173,7 +372,6 @@
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     };
 
-    // Tính chuỗi ngày liên tiếp (Streak)
     const calculateStreak = (recordsObj, itemId) => {
       let streak = 0;
       const checkDate = new Date();
@@ -186,7 +384,6 @@
         if (isDone) {
           streak++;
         } else if (i === 0) {
-          // Hôm nay chưa làm thì kiểm tra xem hôm qua có làm không
         } else {
           break;
         }
@@ -195,7 +392,6 @@
       return streak;
     };
 
-    // Phát âm thanh chuông báo hết giờ Pomodoro bằng Web Audio API
     const playBellSound = () => {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -215,12 +411,10 @@
       } catch (e) {}
     };
 
-    // Rung phản hồi xúc giác
     const triggerHaptic = (ms = 40) => {
       try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
     };
 
-    // Bắn pháo hoa ăn mừng
     const triggerConfetti = () => {
       const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
       for (let i = 0; i < 36; i++) {
@@ -242,7 +436,51 @@
       const [syncStatus, setSyncStatus] = useState('local');
       const [scriptUrlInput, setScriptUrlInput] = useState(getScriptUrl());
 
-      // [UI UPGRADE 1] Dark Mode
+      // --- STATE CÀI ĐẶT PWA RA MÀN HÌNH CHÍNH ---
+      const [deferredPrompt, setDeferredPrompt] = useState(null);
+      const [isStandalone, setIsStandalone] = useState(false);
+      const [isInstallGuideOpen, setIsInstallGuideOpen] = useState(false);
+      const [appIconPreview, setAppIconPreview] = useState('');
+
+      useEffect(() => {
+        const checkStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        setIsStandalone(checkStandalone);
+
+        const iconEl = document.getElementById('dynamic-apple-icon');
+        if (iconEl && iconEl.href) setAppIconPreview(iconEl.href);
+
+        const handleBeforeInstallPrompt = (e) => {
+          e.preventDefault();
+          setDeferredPrompt(e);
+        };
+        const handleAppInstalled = () => {
+          setDeferredPrompt(null);
+          setIsStandalone(true);
+          showToast("Đã cài đặt Thuận'life ra màn hình chính!");
+        };
+
+        window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+        window.addEventListener('appinstalled', handleAppInstalled);
+        return () => {
+          window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+          window.removeEventListener('appinstalled', handleAppInstalled);
+        };
+      }, []);
+
+      const handleInstallAppClick = async () => {
+        triggerHaptic(30);
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            setDeferredPrompt(null);
+          }
+        } else {
+          setIsInstallGuideOpen(true);
+        }
+      };
+
+      // Dark Mode
       const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem(THEME_KEY) === 'dark');
 
       useEffect(() => {
@@ -255,7 +493,7 @@
         }
       }, [isDarkMode]);
 
-      // [PREMIUM 5] Khóa bảo mật mã PIN 4 số
+      // Khóa bảo mật mã PIN 4 số
       const [savedPin, setSavedPin] = useState(() => localStorage.getItem(PIN_KEY) || '');
       const [isLocked, setIsLocked] = useState(() => Boolean(localStorage.getItem(PIN_KEY)));
       const [pinEntry, setPinEntry] = useState('');
@@ -349,8 +587,7 @@
       const [skillMonth, setSkillMonth] = useState(today.getMonth());
       const [skillYear, setSkillYear] = useState(today.getFullYear());
 
-      // [PREMIUM 1] Pomodoro Focus Timer State
-      const [pomoSkill, setPomoSkill] = useState(null); // { id, name }
+      const [pomoSkill, setPomoSkill] = useState(null);
       const [pomoSeconds, setPomoSeconds] = useState(25 * 60);
       const [pomoRunning, setPomoRunning] = useState(false);
       const toggleSkillRef = useRef(null);
@@ -378,7 +615,6 @@
         return () => clearInterval(interval);
       }, [pomoRunning, pomoSkill]);
 
-      // [PREMIUM 4] Tìm kiếm toàn cục (Global Search)
       const [globalSearchQuery, setGlobalSearchQuery] = useState('');
 
       // --- STATE QUICK NOTES ---
@@ -387,7 +623,6 @@
       const [newQuickNoteText, setNewQuickNoteText] = useState('');
       const [isSavingQuickNote, setIsSavingQuickNote] = useState(false);
 
-      // [UX UPGRADE] Tự động cuộn thanh ngang đến ô Ngày Hôm Nay khi vào Tab Thói Quen hoặc Kỹ Năng
       useEffect(() => {
         if (activeTab === 'habits' || activeTab === 'skills') {
           setTimeout(() => {
@@ -422,7 +657,7 @@
       };
 
       const handleGlobalTouchEnd = () => {
-        if (!globalTouchStartX || !globalTouchEndX || isMoreMenuOpen || isQuickNoteOpen || isLocked) return;
+        if (!globalTouchStartX || !globalTouchEndX || isMoreMenuOpen || isQuickNoteOpen || isLocked || isInstallGuideOpen) return;
         const diffX = globalTouchStartX - globalTouchEndX;
         const diffY = Math.abs(globalTouchStartY - globalTouchEndY);
         if (Math.abs(diffX) > 75 && diffY < 40) {
@@ -553,7 +788,7 @@
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(allData));
         const downloadAnchorNode = document.createElement('a');
         downloadAnchorNode.setAttribute("href", dataStr);
-        downloadAnchorNode.setAttribute("download", `SaoLuu_QuanLyCaNhan_${formatDateYYYYMMDD(today)}.json`);
+        downloadAnchorNode.setAttribute("download", `SaoLuu_ThuanLife_${formatDateYYYYMMDD(today)}.json`);
         document.body.appendChild(downloadAnchorNode);
         downloadAnchorNode.click();
         downloadAnchorNode.remove();
@@ -738,7 +973,6 @@
         if (wasDone) rec[mk][id] = rec[mk][id].filter(d => d !== day); else rec[mk][id].push(day);
         setHabitRecords(rec); saveHabitsToDb(habits, rec);
 
-        // Kiểm tra nếu đạt 100% mục tiêu trong ngày hôm nay thì bắn pháo hoa
         if (!wasDone && day === today.getDate() && m === today.getMonth() && y === today.getFullYear()) {
           const allHabitsDone = (habits || []).every(h => (rec[mk]?.[h.id] || []).includes(day));
           const allSkillsDone = (skills || []).every(s => (skillRecords[mk]?.[s.id] || []).includes(day));
@@ -898,7 +1132,6 @@
           }
         }
       };
-      // [PREMIUM 3] Biến Ý tưởng nhanh thành Sự kiện Lịch hoặc Mục tiêu
       const handleConvertNoteToEvent = (note) => {
         const tStr = formatDateYYYYMMDD(today);
         const newEv = { id: Date.now().toString(), title: note.text, time: '09:00', category: 'personal' };
@@ -988,7 +1221,6 @@
         return { total, done, percent };
       }, [habits, habitRecords, skills, skillRecords]);
 
-      // Kết quả Tìm kiếm toàn cục
       const searchResults = useMemo(() => {
         const q = globalSearchQuery.trim().toLowerCase();
         if (!q) return null;
@@ -1051,25 +1283,37 @@
           
           {/* TOAST THÔNG BÁO */}
           {toastMsg && (
-            <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-slate-900/95 dark:bg-zinc-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-slate-700">
+            <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-slate-900/95 dark:bg-zinc-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-slate-700 whitespace-nowrap">
               <CheckCircle2 className="text-emerald-400 text-base" /> {toastMsg}
             </div>
           )}
 
           {/* HEADER TỔNG */}
-          <div className="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md sticky top-0 z-30 px-5 py-4 pt-safe border-b border-slate-200 dark:border-zinc-800 flex justify-between items-center shadow-sm">
-            <h1 className="text-xl font-bold tracking-wide text-slate-800 dark:text-zinc-100">
-              {activeTab === 'home' ? 'Tổng Quan' : activeTab === 'profile' ? 'Hồ Sơ Của Tôi' : activeTab === 'calendar' ? 'Lịch & Sự Kiện' : activeTab === 'habits' ? 'Quản Lý Thói Quen' : activeTab === 'lifeweeks' ? 'Tuần Cuộc Đời' : activeTab === 'quotes' ? 'Câu Nói Hay' : activeTab === 'skills' ? 'Kỹ Năng Mới' : 'Danh Sách Mong Muốn'}
-            </h1>
+          <div className="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md sticky top-0 z-30 px-4 py-3.5 pt-safe border-b border-slate-200 dark:border-zinc-800 flex justify-between items-center shadow-sm">
             <div className="flex items-center gap-2">
+              <h1 className="text-lg font-bold tracking-wide text-slate-800 dark:text-zinc-100">
+                {activeTab === 'home' ? 'Tổng Quan' : activeTab === 'profile' ? 'Hồ Sơ' : activeTab === 'calendar' ? 'Lịch' : activeTab === 'habits' ? 'Thói Quen' : activeTab === 'lifeweeks' ? 'Đời Người' : activeTab === 'quotes' ? 'Câu Nói' : activeTab === 'skills' ? 'Kỹ Năng' : 'Mục Tiêu'}
+              </h1>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {/* NÚT CÀI ĐẶT RA MÀN HÌNH CHÍNH (Tự ẩn nếu đã mở dạng ứng dụng độc lập) */}
+              {!isStandalone && (
+                <button
+                  onClick={handleInstallAppClick}
+                  className="bg-gradient-to-r from-sky-500 to-blue-600 text-white px-2.5 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 shadow-sm active:scale-95 transition-transform"
+                  title="Cài đặt ứng dụng ra màn hình chính"
+                >
+                  <DeviceMobile className="text-sm" /> Cài App
+                </button>
+              )}
               <button onClick={() => setIsDarkMode(p => !p)} className="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-amber-400 active:scale-90 transition-transform" title="Chuyển giao diện Sáng / Tối">
                 {isDarkMode ? <Sun className="text-base" /> : <Moon className="text-base" />}
               </button>
-              <button onClick={() => syncFromCloud()} className="bg-slate-100 dark:bg-zinc-800 active:scale-95 px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 transition-all">
-                {syncStatus === 'syncing' ? <><Loader2 className="text-sm text-blue-500" /> Đang đồng bộ</>
-                 : syncStatus === 'synced' ? <><Cloud className="text-sm text-emerald-500" /> Đã đồng bộ</>
-                 : syncStatus === 'error' ? <><AlertCircle className="text-sm text-red-500" /> Lỗi mạng</>
-                 : <><Cloud className="text-sm text-slate-400" /> Ngoại tuyến</>}
+              <button onClick={() => syncFromCloud()} className="bg-slate-100 dark:bg-zinc-800 active:scale-95 px-2.5 py-1.5 rounded-full flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-zinc-300 transition-all">
+                {syncStatus === 'syncing' ? <><Loader2 className="text-sm text-blue-500" /> Đồng bộ</>
+                 : syncStatus === 'synced' ? <><Cloud className="text-sm text-emerald-500" /> Đã lưu</>
+                 : syncStatus === 'error' ? <><AlertCircle className="text-sm text-red-500" /> Lỗi</>
+                 : <><Cloud className="text-sm text-slate-400" /> Offline</>}
               </button>
             </div>
           </div>
@@ -1101,7 +1345,7 @@
             </div>
 
             <main className="max-w-md mx-auto p-4 space-y-5 -mt-4 relative z-10">
-              {/* [PREMIUM 4] Thanh Tìm Kiếm Toàn Cục */}
+              {/* Thanh Tìm Kiếm Toàn Cục */}
               <div className="bg-white dark:bg-zinc-900 p-2 rounded-2xl shadow-sm border border-slate-100 dark:border-zinc-800 flex items-center gap-2 px-3.5">
                 <MagnifyingGlass className="text-slate-400 text-lg shrink-0" />
                 <input
@@ -1116,7 +1360,7 @@
                 )}
               </div>
 
-              {/* Kết quả tìm kiếm nếu đang gõ từ khóa */}
+              {/* Kết quả tìm kiếm */}
               {searchResults && (
                 <section className="bg-white dark:bg-zinc-900 p-4 rounded-3xl shadow-md border border-blue-200 dark:border-blue-900 space-y-3">
                   <div className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">Kết quả tìm kiếm ({searchResults.events.length + searchResults.quotes.length + searchResults.notes.length})</div>
@@ -1249,6 +1493,26 @@
             </div>
 
             <main className="p-4 space-y-6 max-w-md mx-auto -mt-4 relative z-10">
+              {/* THẺ CÀI ĐẶT ỨNG DỤNG RA MÀN HÌNH CHÍNH */}
+              <section className="bg-gradient-to-br from-sky-500 to-blue-700 p-5 rounded-3xl text-white shadow-md flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  {appIconPreview && (
+                    <img src={appIconPreview} alt="Thuận'life Icon" className="w-14 h-14 rounded-2xl shadow-lg border-2 border-white/30 shrink-0" />
+                  )}
+                  <div>
+                    <h3 className="font-bold text-base">Cài Đặt Thuận'life</h3>
+                    <p className="text-xs text-sky-100 mt-0.5 leading-relaxed">
+                      {isStandalone ? 'Đang chạy ở chế độ Toàn màn hình không thanh địa chỉ.' : 'Thêm ra màn hình chính để mở nhanh như ứng dụng gốc.'}
+                    </p>
+                  </div>
+                </div>
+                {!isStandalone && (
+                  <button onClick={handleInstallAppClick} className="shrink-0 bg-amber-400 text-slate-900 font-extrabold text-xs px-4 py-3 rounded-2xl shadow-md active:scale-95 transition-transform">
+                    Cài Ngay
+                  </button>
+                )}
+              </section>
+
               <section className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800 space-y-4">
                 <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider">Thông Tin Cơ Bản</h3>
                 <div className="space-y-4">
@@ -1288,7 +1552,7 @@
                 </div>
               </section>
 
-              {/* [PREMIUM 5] KHÓA BẢO MẬT MÃ PIN */}
+              {/* KHÓA BẢO MẬT MÃ PIN */}
               <section className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800 space-y-4">
                 <h3 className="text-sm font-bold text-slate-700 dark:text-zinc-200 uppercase tracking-wider flex items-center gap-2"><Lock className="text-base text-blue-500" /> Khóa Bảo Mật Ứng Dụng (PIN)</h3>
                 <p className="text-xs text-slate-500 dark:text-zinc-400">Bảo vệ thông tin cá nhân, quy tắc sống và ghi chú riêng tư của bạn bằng mật khẩu 4 chữ số.</p>
@@ -1713,7 +1977,33 @@
              </button>
           </div>
 
-          {/* [PREMIUM 1] POMODORO FOCUS MODAL */}
+          {/* MODAL HƯỚNG DẪN CÀI ĐẶT RA MÀN HÌNH CHÍNH (CHO SAFARI / TRÌNH DUYỆT KHÁC) */}
+          {isInstallGuideOpen && (
+            <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-[80] flex items-center justify-center p-5" onClick={() => setIsInstallGuideOpen(false)}>
+              <div className="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-zinc-800 space-y-5" onClick={e => e.stopPropagation()}>
+                <div className="flex items-center gap-3.5">
+                  {appIconPreview && <img src={appIconPreview} alt="Thuận'life" className="w-16 h-16 rounded-2xl shadow-md shrink-0" />}
+                  <div>
+                    <h3 className="text-lg font-extrabold text-slate-800 dark:text-zinc-100">Cài Đặt Thuận'life</h3>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400">Mở toàn màn hình, ẩn hoàn toàn thanh địa chỉ</p>
+                  </div>
+                </div>
+                <div className="bg-slate-50 dark:bg-zinc-800/70 p-4 rounded-2xl space-y-3 text-xs text-slate-700 dark:text-zinc-200 leading-relaxed">
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <span>Trên <strong>iPhone (Safari)</strong>: Bấm vào biểu tượng <strong>Chia sẻ</strong> <ExportIcon className="text-base text-blue-500 inline" /> ở thanh dưới cùng. Trên <strong>Android (Chrome)</strong>: Bấm dấu <strong>⋮</strong> ở góc trên bên phải.</span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <span>Cuộn xuống chọn <strong>"Thêm vào Màn hình chính"</strong> (Add to Home Screen) và bấm <strong>Thêm</strong>.</span>
+                  </div>
+                </div>
+                <button onClick={() => setIsInstallGuideOpen(false)} className="w-full py-3.5 rounded-2xl bg-blue-600 text-white font-bold text-sm active:scale-95 transition-transform">Đã Hiểu</button>
+              </div>
+            </div>
+          )}
+
+          {/* POMODORO FOCUS MODAL */}
           {pomoSkill && (
             <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-[70] flex items-center justify-center p-5">
               <div className="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border border-slate-100 dark:border-zinc-800">
@@ -1735,7 +2025,7 @@
             </div>
           )}
 
-          {/* QUICK NOTES MODAL + CHUYỂN ĐỔI 1 CHẠM */}
+          {/* QUICK NOTES MODAL */}
           <div className={`fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[60] transition-opacity duration-300 ${isQuickNoteOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} onClick={() => setIsQuickNoteOpen(false)}>
              <div className={`absolute bottom-0 left-0 right-0 bg-white dark:bg-zinc-900 rounded-t-3xl shadow-2xl transition-transform duration-300 transform max-h-[85vh] flex flex-col ${isQuickNoteOpen ? 'translate-y-0' : 'translate-y-full'}`} onClick={e => e.stopPropagation()}>
                 <div className="flex justify-between items-center p-5 border-b border-slate-100 dark:border-zinc-800 shrink-0">
@@ -1781,7 +2071,7 @@
              </div>
           </div>
 
-          {/* [UI UPGRADE 3] MENU MỞ RỘNG (GRID DRAWER) */}
+          {/* MENU MỞ RỘNG (GRID DRAWER) */}
           <div className={`fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[55] transition-opacity duration-200 ${isMoreMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} onClick={() => setIsMoreMenuOpen(false)}>
             <div className={`absolute bottom-0 left-0 right-0 bg-white dark:bg-zinc-900 rounded-t-3xl p-5 pb-safe shadow-2xl transition-transform duration-300 ${isMoreMenuOpen ? 'translate-y-0' : 'translate-y-full'}`} onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-4">
