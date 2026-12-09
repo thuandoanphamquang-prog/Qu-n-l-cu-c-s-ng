@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Quản Lý Cuộc Sống - Thuận</title>
+  
+  <!-- Tải Tailwind CSS ổn định -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+  
+  <!-- Tải Phosphor Icons -->
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  
+  <!-- Tải React, ReactDOM & Babel -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Font chữ Inter hiện đại -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; box-sizing: border-box; }
+    body { 
+      margin: 0; 
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    input, textarea, button, select { -webkit-user-select: auto; user-select: auto; }
+    .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 16px); }
+    .pt-safe { padding-top: max(env(safe-area-inset-top), 16px); }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    /* Màn hình chờ khởi động */
+    #initial-loader {
+      position: fixed; inset: 0; background: #f8fafc; display: flex; 
+      flex-direction: column; align-items: center; justify-content: center; z-index: 9999;
+    }
+    .spinner {
+      width: 36px; height: 36px; border: 4px solid #e2e8f0; 
+      border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Hiệu ứng pháo hoa ăn mừng */
+    @keyframes confetti-fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed; top: 0; width: 10px; height: 10px; z-index: 9998;
+      animation: confetti-fall 2.8s ease-out forwards; pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-200">
+  <div id="initial-loader">
+    <div class="spinner"></div>
+    <p style="margin-top: 12px; font-size: 14px; font-weight: 600; color: #64748b;">Đang khởi động không gian của Thuận...</p>
+  </div>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    // Helper tạo Icon từ Phosphor Icons
+    const createIcon = (iconClass) => ({ className = "" }) => (
+      <i className={`ph ${iconClass} inline-flex items-center justify-center leading-none ${className}`}></i>
+    );
+
+    const User = createIcon('ph-user'); const Phone = createIcon('ph-phone');
+    const Heart = createIcon('ph-heart'); const Star = createIcon('ph-star');
+    const ListChecks = createIcon('ph-list-checks'); const Plus = createIcon('ph-plus');
+    const Trash2 = createIcon('ph-trash'); const Cloud = createIcon('ph-cloud-check');
+    const Save = createIcon('ph-floppy-disk'); const Loader2 = createIcon('ph-spinner animate-spin');
+    const CalendarIcon = createIcon('ph-calendar-blank'); const Camera = createIcon('ph-camera');
+    const CheckCircle2 = createIcon('ph-check-circle'); const ChevronLeft = createIcon('ph-caret-left');
+    const ChevronRight = createIcon('ph-caret-right'); const Clock = createIcon('ph-clock');
+    const Pin = createIcon('ph-push-pin'); const Landmark = createIcon('ph-bank');
+    const CalendarDays = createIcon('ph-calendar'); const AlertCircle = createIcon('ph-warning-circle');
+    const Repeat = createIcon('ph-repeat'); const Mail = createIcon('ph-envelope');
+    const LinkIcon = createIcon('ph-link'); const Activity = createIcon('ph-activity');
+    const ListTodo = createIcon('ph-check-square'); const Film = createIcon('ph-film-strip');
+    const Book = createIcon('ph-book-open'); const MapPin = createIcon('ph-map-pin');
+    const Check = createIcon('ph-check'); const Target = createIcon('ph-target');
+    const Hourglass = createIcon('ph-hourglass'); const Quote = createIcon('ph-quotes');
+    const Lightbulb = createIcon('ph-lightbulb'); const Edit2 = createIcon('ph-pencil-simple');
+    const X = createIcon('ph-x'); const Home = createIcon('ph-house');
+    const Zap = createIcon('ph-lightning'); const Send = createIcon('ph-paper-plane-right');
+    const Download = createIcon('ph-download-simple'); const Upload = createIcon('ph-upload-simple');
+    const RefreshCw = createIcon('ph-arrows-clockwise'); const Database = createIcon('ph-database');
+    const Copy = createIcon('ph-copy'); const Trophy = createIcon('ph-trophy');
+    const Moon = createIcon('ph-moon'); const Sun = createIcon('ph-sun');
+    const SquaresFour = createIcon('ph-squares-four'); const Flame = createIcon('ph-flame');
+    const Timer = createIcon('ph-timer'); const Play = createIcon('ph-play');
+    const Pause = createIcon('ph-pause'); const MagnifyingGlass = createIcon('ph-magnifying-glass');
+    const Lock = createIcon('ph-lock-key'); const LockOpen = createIcon('ph-lock-key-open');
+    const ArrowRight = createIcon('ph-arrow-right');
+
+    // Cơ chế lưu trữ kết hợp: LocalStorage (tức thì) + Google Sheets (Đám mây)
+    const LOCAL_STORAGE_KEY = 'THUAN_PERSONAL_APP_V1';
+    const SCRIPT_URL_KEY = 'THUAN_GSHEET_SCRIPT_URL';
+    const THEME_KEY = 'THUAN_APP_THEME';
+    const PIN_KEY = 'THUAN_APP_PIN';
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwbgq_H78KWRa2TuBk0PhXz5J4AsKMyENc6Vx19Isyp53_3rAlxCxX8v7i5UzO43IDg/exec';
+
+    const getScriptUrl = () => localStorage.getItem(SCRIPT_URL_KEY) || DEFAULT_SCRIPT_URL;
+    const setScriptUrl = (url) => localStorage.setItem(SCRIPT_URL_KEY, url.trim());
+
+    const loadLocalData = () => {
+        try {
+            const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : {};
+        } catch(e) { return {}; }
+    };
+
+    const saveLocalData = (key, data, onSyncStatusChange) => {
+        try {
+            const allData = loadLocalData();
+            allData[key] = data;
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allData));
+            
+            const scriptUrl = getScriptUrl();
+            if (scriptUrl) {
+                if (onSyncStatusChange) onSyncStatusChange('syncing');
+                fetch(scriptUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ [key]: data })
+                })
+                .then(res => res.json())
+                .then(() => { if (onSyncStatusChange) onSyncStatusChange('synced'); })
+                .catch(err => {
+                    console.error("Lỗi đồng bộ Google Sheet:", err);
+                    if (onSyncStatusChange) onSyncStatusChange('error');
+                });
+            }
+        } catch(e) { console.error("Lỗi lưu dữ liệu:", e); }
+    };
+
+    const TABS_ORDER = ['home', 'profile', 'calendar', 'habits', 'wishlist', 'lifeweeks', 'quotes', 'skills'];
+
+    const SOLAR_HOLIDAYS = { "1-1": [{ title: "Tết Dương lịch", isHoliday: true, isCatholic: false }], "14-2": [{ title: "Valentine", isHoliday: false, isCatholic: false }], "8-3": [{ title: "Quốc tế Phụ nữ", isHoliday: false, isCatholic: false }], "30-4": [{ title: "Giải phóng Miền Nam", isHoliday: true, isCatholic: false }], "1-5": [{ title: "Quốc tế Lao động", isHoliday: true, isCatholic: false }], "2-9": [{ title: "Quốc khánh", isHoliday: true, isCatholic: false }], "20-10": [{ title: "Phụ nữ Việt Nam", isHoliday: false, isCatholic: false }], "20-11": [{ title: "Nhà giáo Việt Nam", isHoliday: false, isCatholic: false }], "24-12": [{ title: "Đêm Giáng Sinh", isHoliday: false, isCatholic: true }], "25-12": [{ title: "Lễ Giáng Sinh", isHoliday: true, isCatholic: true }] };
+    const LUNAR_HOLIDAYS = { "1-1": [{ title: "Mùng 1 Tết", isHoliday: true, isCatholic: true }], "2-1": [{ title: "Mùng 2 Tết", isHoliday: true, isCatholic: true }], "3-1": [{ title: "Mùng 3 Tết", isHoliday: true, isCatholic: true }], "15-1": [{ title: "Tết Nguyên Tiêu", isHoliday: false, isCatholic: false }], "10-3": [{ title: "Giỗ Tổ Hùng Vương", isHoliday: true, isCatholic: false }], "15-4": [{ title: "Lễ Phật Đản", isHoliday: false, isCatholic: false }], "5-5": [{ title: "Tết Đoan Ngọ", isHoliday: false, isCatholic: false }], "15-7": [{ title: "Vu Lan", isHoliday: false, isCatholic: false }], "15-8": [{ title: "Tết Trung Thu", isHoliday: false, isCatholic: false }], "23-12": [{ title: "Ông Táo chầu trời", isHoliday: false, isCatholic: false }] };
+
+    const getLunarDate = (date) => {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US-u-ca-chinese', { day: 'numeric', month: 'numeric' }).formatToParts(date);
+        let day = '', month = '';
+        for (const p of parts) { if (p.type === 'day') day = p.value; if (p.type === 'month') month = p.value.replace(/\D/g, ''); }
+        return { day, month };
+      } catch (e) { return { day: '', month: '' }; }
+    };
+
+    const formatDateYYYYMMDD = (date) => {
+      if (!(date instanceof Date) || isNaN(date.getTime())) return '';
+      return [date.getFullYear(), ('0'+(date.getMonth()+1)).slice(-2), ('0'+date.getDate()).slice(-2)].join('-');
+    };
+
+    const formatDisplayDate = (dateStr) => {
+      if (!dateStr || typeof dateStr !== 'string') return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    };
+
+    // Tính chuỗi ngày liên tiếp (Streak)
+    const calculateStreak = (recordsObj, itemId) => {
+      let streak = 0;
+      const checkDate = new Date();
+      for (let i = 0; i < 365; i++) {
+        const y = checkDate.getFullYear();
+        const m = checkDate.getMonth();
+        const d = checkDate.getDate();
+        const mk = `${y}-${('0'+(m+1)).slice(-2)}`;
+        const isDone = (recordsObj?.[mk]?.[itemId] || []).includes(d);
+        if (isDone) {
+          streak++;
+        } else if (i === 0) {
+          // Hôm nay chưa làm thì kiểm tra xem hôm qua có làm không
+        } else {
+          break;
+        }
+        checkDate.setDate(checkDate.getDate() - 1);
+      }
+      return streak;
+    };
+
+    // Phát âm thanh chuông báo hết giờ Pomodoro bằng Web Audio API
+    const playBellSound = () => {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 1.2);
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.2);
+      } catch (e) {}
+    };
+
+    // Rung phản hồi xúc giác
+    const triggerHaptic = (ms = 40) => {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+    };
+
+    // Bắn pháo hoa ăn mừng
+    const triggerConfetti = () => {
+      const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 36; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        el.style.animationDelay = (Math.random() * 0.6) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+    };
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('home');
+      const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+      const [toastMsg, setToastMsg] = useState('');
+      const [syncStatus, setSyncStatus] = useState('local');
+      const [scriptUrlInput, setScriptUrlInput] = useState(getScriptUrl());
+
+      // [UI UPGRADE 1] Dark Mode
+      const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem(THEME_KEY) === 'dark');
+
+      useEffect(() => {
+        if (isDarkMode) {
+          document.documentElement.classList.add('dark');
+          localStorage.setItem(THEME_KEY, 'dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+          localStorage.setItem(THEME_KEY, 'light');
+        }
+      }, [isDarkMode]);
+
+      // [PREMIUM 5] Khóa bảo mật mã PIN 4 số
+      const [savedPin, setSavedPin] = useState(() => localStorage.getItem(PIN_KEY) || '');
+      const [isLocked, setIsLocked] = useState(() => Boolean(localStorage.getItem(PIN_KEY)));
+      const [pinEntry, setPinEntry] = useState('');
+      const [newPinSetup, setNewPinSetup] = useState('');
+
+      const handlePinDigit = (digit) => {
+        triggerHaptic(20);
+        if (pinEntry.length >= 4) return;
+        const next = pinEntry + digit;
+        setPinEntry(next);
+        if (next.length === 4) {
+          if (next === savedPin) {
+            setTimeout(() => { setIsLocked(false); setPinEntry(''); }, 150);
+          } else {
+            triggerHaptic(120);
+            showToast('Mã PIN không chính xác!');
+            setTimeout(() => setPinEntry(''), 300);
+          }
+        }
+      };
+
+      const handleSetPin = () => {
+        if (!/^\d{4}$/.test(newPinSetup)) {
+          showToast('Vui lòng nhập đủ 4 chữ số!');
+          return;
+        }
+        localStorage.setItem(PIN_KEY, newPinSetup);
+        setSavedPin(newPinSetup);
+        setNewPinSetup('');
+        showToast('Đã bật khóa bảo mật PIN 4 số!');
+      };
+
+      const handleRemovePin = () => {
+        localStorage.removeItem(PIN_KEY);
+        setSavedPin('');
+        showToast('Đã tắt khóa bảo mật PIN.');
+      };
+
+      const showToast = (msg) => {
+        setToastMsg(msg);
+        setTimeout(() => setToastMsg(''), 3000);
+      };
+
+      // --- STATE TAB 1 & 5: PROFILE ---
+      const [isProfileDirty, setIsProfileDirty] = useState(false);
+      const [profileSaveStatus, setProfileSaveStatus] = useState('');
+      const fileInputRef = useRef(null);
+      const backupInputRef = useRef(null);
+      const [isRestoring, setIsRestoring] = useState(false);
+      const [profile, setProfile] = useState({ 
+        name: "Đoàn Phạm Quang Thuận", dob: "1997-11-19", avatar: "", email: "", phones: [""], links: [""], hobbies: [""], dreams: "", rules: [""], bio: "", targetAge: 60 
+      });
+
+      // --- STATE TAB 2: CALENDAR ---
+      const today = new Date();
+      const [currentMonth, setCurrentMonth] = useState(today.getMonth());
+      const [currentYear, setCurrentYear] = useState(today.getFullYear());
+      const [selectedDate, setSelectedDate] = useState(formatDateYYYYMMDD(today));
+      const [eventsMap, setEventsMap] = useState({});
+      const [recurringEvents, setRecurringEvents] = useState([]); 
+      const [newEventTitle, setNewEventTitle] = useState('');
+      const [newEventTime, setNewEventTime] = useState('09:00');
+      const [newEventCategory, setNewEventCategory] = useState('personal'); 
+      const [newEventRecurrence, setNewEventRecurrence] = useState('none'); 
+
+      // --- STATE TAB 3: HABITS ---
+      const [habits, setHabits] = useState([]); 
+      const [habitRecords, setHabitRecords] = useState({}); 
+      const [newHabitName, setNewHabitName] = useState('');
+      const [newHabitTarget, setNewHabitTarget] = useState(21);
+      const [editingHabit, setEditingHabit] = useState(null);
+      const [habitMonth, setHabitMonth] = useState(today.getMonth());
+      const [habitYear, setHabitYear] = useState(today.getFullYear());
+
+      // --- STATE TAB 4: WISHLIST ---
+      const [wishlists, setWishlists] = useState({ movies: [], books: [], places: [] });
+      const [newWishlist, setNewWishlist] = useState({ movies: '', books: '', places: '' });
+      const [wishlistFilter, setWishlistFilter] = useState('all');
+
+      // --- STATE TAB 6: QUOTES ---
+      const [quotes, setQuotes] = useState([]);
+      const [newQuoteText, setNewQuoteText] = useState('');
+      const [editingQuote, setEditingQuote] = useState(null);
+
+      // --- STATE TAB 7: SKILLS & POMODORO ---
+      const [skills, setSkills] = useState([]);
+      const [skillRecords, setSkillRecords] = useState({});
+      const [newSkillName, setNewSkillName] = useState('');
+      const [newSkillTarget, setNewSkillTarget] = useState(15);
+      const [editingSkill, setEditingSkill] = useState(null);
+      const [skillMonth, setSkillMonth] = useState(today.getMonth());
+      const [skillYear, setSkillYear] = useState(today.getFullYear());
+
+      // [PREMIUM 1] Pomodoro Focus Timer State
+      const [pomoSkill, setPomoSkill] = useState(null); // { id, name }
+      const [pomoSeconds, setPomoSeconds] = useState(25 * 60);
+      const [pomoRunning, setPomoRunning] = useState(false);
+      const toggleSkillRef = useRef(null);
+
+      useEffect(() => {
+        if (!pomoRunning) return;
+        const interval = setInterval(() => {
+          setPomoSeconds(prev => {
+            if (prev <= 1) {
+              clearInterval(interval);
+              setPomoRunning(false);
+              playBellSound();
+              triggerHaptic(150);
+              triggerConfetti();
+              if (pomoSkill && toggleSkillRef.current) {
+                const t = new Date();
+                toggleSkillRef.current(pomoSkill.id, t.getDate(), t.getMonth(), t.getFullYear(), true);
+                showToast(`Hoàn thành 25 phút "${pomoSkill.name}"! Đã tự động đánh dấu hôm nay.`);
+              }
+              return 25 * 60;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        return () => clearInterval(interval);
+      }, [pomoRunning, pomoSkill]);
+
+      // [PREMIUM 4] Tìm kiếm toàn cục (Global Search)
+      const [globalSearchQuery, setGlobalSearchQuery] = useState('');
+
+      // --- STATE QUICK NOTES ---
+      const [quickNotes, setQuickNotes] = useState([]);
+      const [isQuickNoteOpen, setIsQuickNoteOpen] = useState(false);
+      const [newQuickNoteText, setNewQuickNoteText] = useState('');
+      const [isSavingQuickNote, setIsSavingQuickNote] = useState(false);
+
+      // [UX UPGRADE] Tự động cuộn thanh ngang đến ô Ngày Hôm Nay khi vào Tab Thói Quen hoặc Kỹ Năng
+      useEffect(() => {
+        if (activeTab === 'habits' || activeTab === 'skills') {
+          setTimeout(() => {
+            document.querySelectorAll('.today-day-cell').forEach(el => {
+              el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            });
+          }, 120);
+        }
+      }, [activeTab, habitMonth, skillMonth]);
+
+      // --- SWIPE GESTURE STATE ---
+      const [touchStart, setTouchStart] = useState(null);
+      const [touchEnd, setTouchEnd] = useState(null);
+      const [globalTouchStartX, setGlobalTouchStartX] = useState(null);
+      const [globalTouchStartY, setGlobalTouchStartY] = useState(null);
+      const [globalTouchEndX, setGlobalTouchEndX] = useState(null);
+      const [globalTouchEndY, setGlobalTouchEndY] = useState(null);
+
+      const handleGlobalTouchStart = (e) => {
+        const target = e.target;
+        if (target.closest('.calendar-swipe-area') || target.closest('.overflow-x-auto') || target.closest('nav')) return;
+        if (['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT'].includes(target.tagName)) return;
+        setGlobalTouchStartX(e.touches[0].clientX); setGlobalTouchStartY(e.touches[0].clientY);
+        setGlobalTouchEndX(null); setGlobalTouchEndY(null);
+      };
+
+      const handleGlobalTouchMove = (e) => {
+        const target = e.target;
+        if (target.closest('.calendar-swipe-area') || target.closest('.overflow-x-auto') || target.closest('nav')) return;
+        if (['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT'].includes(target.tagName)) return;
+        setGlobalTouchEndX(e.touches[0].clientX); setGlobalTouchEndY(e.touches[0].clientY);
+      };
+
+      const handleGlobalTouchEnd = () => {
+        if (!globalTouchStartX || !globalTouchEndX || isMoreMenuOpen || isQuickNoteOpen || isLocked) return;
+        const diffX = globalTouchStartX - globalTouchEndX;
+        const diffY = Math.abs(globalTouchStartY - globalTouchEndY);
+        if (Math.abs(diffX) > 75 && diffY < 40) {
+          const currentIndex = TABS_ORDER.indexOf(activeTab);
+          let nextTab = null;
+          if (diffX > 0 && currentIndex < TABS_ORDER.length - 1) nextTab = TABS_ORDER[currentIndex + 1];
+          else if (diffX < 0 && currentIndex > 0) nextTab = TABS_ORDER[currentIndex - 1];
+          if (nextTab) setActiveTab(nextTab);
+        }
+        setGlobalTouchStartX(null); setGlobalTouchEndX(null);
+      };
+
+      // --- KHỞI TẠO DỮ LIỆU TỪ LOCAL STORAGE & ĐỒNG BỘ GOOGLE SHEET ---
+      const syncFromCloud = async (customUrl) => {
+        const url = customUrl || getScriptUrl();
+        if (!url) return;
+        setSyncStatus('syncing');
+        try {
+          const res = await fetch(url);
+          const cloudData = await res.json();
+          if (cloudData && typeof cloudData === 'object' && Object.keys(cloudData).length > 0) {
+            const merged = { ...loadLocalData(), ...cloudData };
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+            if (merged.profile) setProfile(prev => ({ ...prev, ...merged.profile, targetAge: merged.profile.targetAge ?? 60, phones: merged.profile.phones || [""], links: merged.profile.links || [""], hobbies: merged.profile.hobbies || [""], rules: merged.profile.rules || [""] }));
+            if (merged.eventsMap) setEventsMap(merged.eventsMap);
+            if (merged.recurringEvents) setRecurringEvents(merged.recurringEvents);
+            if (merged.habitsData) { setHabits(merged.habitsData.list || []); setHabitRecords(merged.habitsData.records || {}); }
+            if (merged.wishlists) setWishlists(merged.wishlists);
+            if (merged.quotes) setQuotes(merged.quotes);
+            if (merged.skillsData) { setSkills(merged.skillsData.list || []); setSkillRecords(merged.skillsData.records || {}); }
+            if (merged.quickNotes) setQuickNotes(merged.quickNotes);
+            setSyncStatus('synced');
+          } else {
+            setSyncStatus('synced');
+          }
+        } catch (err) {
+          console.error("Lỗi tải từ Google Sheet:", err);
+          setSyncStatus('error');
+        }
+      };
+
+      useEffect(() => {
+        const loader = document.getElementById('initial-loader');
+        if (loader) loader.style.display = 'none';
+
+        const localData = loadLocalData();
+        const applyDataToState = (data) => {
+          if (data.profile) setProfile(prev => ({ ...prev, ...data.profile, targetAge: data.profile.targetAge ?? 60, phones: data.profile.phones || [""], links: data.profile.links || [""], hobbies: data.profile.hobbies || [""], rules: data.profile.rules || [""] }));
+          if (data.eventsMap) setEventsMap(data.eventsMap);
+          if (data.recurringEvents) setRecurringEvents(data.recurringEvents);
+          if (data.habitsData) { setHabits(data.habitsData.list || []); setHabitRecords(data.habitsData.records || {}); }
+          if (data.wishlists) setWishlists(data.wishlists);
+          if (data.quotes) setQuotes(data.quotes);
+          if (data.skillsData) { setSkills(data.skillsData.list || []); setSkillRecords(data.skillsData.records || {}); }
+          if (data.quickNotes) setQuickNotes(data.quickNotes);
+        };
+
+        applyDataToState(localData);
+        setIsProfileDirty(false);
+        if (getScriptUrl()) syncFromCloud();
+      }, []);
+
+      const handleConnectAndSync = () => {
+        setScriptUrl(scriptUrlInput);
+        syncFromCloud(scriptUrlInput);
+        showToast('Đã lưu link và đang tải dữ liệu từ Google Sheet!');
+      };
+
+      const handlePushAllToCloud = () => {
+        const url = getScriptUrl();
+        if (!url) { showToast('Vui lòng nhập đường link Web App trước!'); return; }
+        setSyncStatus('syncing');
+        const allData = {
+          profile, eventsMap, recurringEvents,
+          habitsData: { list: habits, records: habitRecords },
+          wishlists, quotes,
+          skillsData: { list: skills, records: skillRecords },
+          quickNotes
+        };
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allData));
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(allData)
+        })
+        .then(res => res.json())
+        .then(() => { setSyncStatus('synced'); showToast('Đã đẩy toàn bộ dữ liệu lên Google Sheet!'); })
+        .catch(() => { setSyncStatus('error'); showToast('Lỗi kết nối tới Google Sheet!'); });
+      };
+
+      // --- HANDLERS PROFILE ---
+      const handleSaveProfile = () => {
+        if (!isProfileDirty) return;
+        saveLocalData('profile', profile, setSyncStatus);
+        setProfileSaveStatus('Đã lưu thành công!');
+        setIsProfileDirty(false);
+        setTimeout(() => setProfileSaveStatus(''), 3000);
+      };
+      const handleProfileChange = (e) => { 
+        let val = e.target.value; if (e.target.type === 'number') val = val === '' ? '' : Number(val);
+        setProfile(prev => ({ ...prev, [e.target.name]: val })); setIsProfileDirty(true); 
+      };
+      const handleArrayChange = (field, index, value) => { setProfile(prev => { const n = [...(prev[field] || [])]; n[index] = value; return { ...prev, [field]: n }; }); setIsProfileDirty(true); };
+      const addArrayItem = (field) => { setProfile(prev => ({ ...prev, [field]: [...(prev[field] || []), ""] })); setIsProfileDirty(true); };
+      const removeArrayItem = (field, index) => { setProfile(prev => ({ ...prev, [field]: (prev[field] || []).filter((_, i) => i !== index) })); setIsProfileDirty(true); };
+      const handleImageUpload = (e) => {
+        const file = e.target.files[0]; if (!file) return; const reader = new FileReader();
+        reader.onload = (evt) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas'); const MAX_SIZE = 300; let w = img.width, h = img.height;
+            if (w > h) { if (w > MAX_SIZE) { h *= MAX_SIZE / w; w = MAX_SIZE; } } else { if (h > MAX_SIZE) { w *= MAX_SIZE / h; h = MAX_SIZE; } }
+            canvas.width = w; canvas.height = h; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+            setProfile(prev => ({ ...prev, avatar: canvas.toDataURL('image/jpeg', 0.8) })); setIsProfileDirty(true);
+          }; img.src = evt.target.result;
+        }; reader.readAsDataURL(file);
+      };
+
+      // --- BACKUP & RESTORE ---
+      const handleExportData = () => {
+        const allData = { 
+          profile, eventsMap, recurringEvents, 
+          habitsData: { list: habits, records: habitRecords },
+          wishlists, quotes, 
+          skillsData: { list: skills, records: skillRecords },
+          quickNotes 
+        };
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(allData));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", `SaoLuu_QuanLyCaNhan_${formatDateYYYYMMDD(today)}.json`);
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+        setProfileSaveStatus('Đã tải tệp sao lưu xuống máy!');
+        setTimeout(() => setProfileSaveStatus(''), 3000);
+      };
+
+      const handleImportData = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        setIsRestoring(true); setProfileSaveStatus('');
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const data = JSON.parse(event.target.result);
+            const nextHabits = data.habitsData?.list || data.habits || habits;
+            const nextHabitRecords = data.habitsData?.records || data.habitRecords || habitRecords;
+            const nextSkills = data.skillsData?.list || data.skills || skills;
+            const nextSkillRecords = data.skillsData?.records || data.skillRecords || skillRecords;
+
+            if (data.profile) setProfile(data.profile);
+            if (data.eventsMap) setEventsMap(data.eventsMap);
+            if (data.recurringEvents) setRecurringEvents(data.recurringEvents);
+            setHabits(nextHabits);
+            setHabitRecords(nextHabitRecords);
+            if (data.wishlists) setWishlists(data.wishlists);
+            if (data.quotes) setQuotes(data.quotes);
+            setSkills(nextSkills);
+            setSkillRecords(nextSkillRecords);
+            if (data.quickNotes) setQuickNotes(data.quickNotes);
+
+            const merged = {
+              profile: data.profile || profile,
+              eventsMap: data.eventsMap || eventsMap,
+              recurringEvents: data.recurringEvents || recurringEvents,
+              habitsData: { list: nextHabits, records: nextHabitRecords },
+              wishlists: data.wishlists || wishlists,
+              quotes: data.quotes || quotes,
+              skillsData: { list: nextSkills, records: nextSkillRecords },
+              quickNotes: data.quickNotes || quickNotes
+            };
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+            const url = getScriptUrl();
+            if (url) {
+              setSyncStatus('syncing');
+              fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(merged)
+              })
+              .then(res => res.json())
+              .then(() => setSyncStatus('synced'))
+              .catch(() => setSyncStatus('error'));
+            }
+            setProfileSaveStatus('Đã khôi phục và đồng bộ dữ liệu!');
+          } catch (err) {
+            setProfileSaveStatus('Lỗi định dạng tệp!');
+          } finally {
+            setIsRestoring(false);
+            e.target.value = '';
+            setTimeout(() => setProfileSaveStatus(''), 4000);
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      const calculateAge = (dobStr) => {
+        if (!dobStr) return ''; 
+        const parts = dobStr.split('-');
+        if (parts.length !== 3) return '';
+        const bd = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+        if (isNaN(bd.getTime())) return '';
+        let age = today.getFullYear() - bd.getFullYear();
+        const m = today.getMonth() - bd.getMonth(); 
+        if (m < 0 || (m === 0 && today.getDate() < bd.getDate())) age--; 
+        return `${age} tuổi`;
+      };
+
+      // --- HANDLERS CALENDAR ---
+      const handleAddEvent = () => {
+        if (!newEventTitle.trim()) return;
+        const isRecurring = newEventRecurrence !== 'none';
+        const newEvent = { id: (isRecurring ? 'rec-' : '') + Date.now().toString(), title: newEventTitle.trim(), time: newEventTime, category: newEventCategory, ...(isRecurring && { recurrence: newEventRecurrence, baseDate: selectedDate }) };
+        if (isRecurring) { 
+          const u = [...recurringEvents, newEvent]; setRecurringEvents(u); saveLocalData('recurringEvents', u, setSyncStatus); 
+        } else { 
+          const u = { ...eventsMap }; if (!u[selectedDate]) u[selectedDate] = []; u[selectedDate] = [...u[selectedDate], newEvent].sort((a, b) => (a.time || "").localeCompare(b.time || "")); setEventsMap(u); saveLocalData('eventsMap', u, setSyncStatus); 
+        }
+        setNewEventTitle(''); setNewEventRecurrence('none');
+        showToast('Đã thêm sự kiện mới');
+      };
+      const handleDeleteEvent = (dateKey, eventId) => {
+        if (!window.confirm('Bạn có chắc muốn xóa sự kiện này?')) return;
+        if (eventId.startsWith('rec-')) { 
+          const u = recurringEvents.filter(e => e.id !== eventId); setRecurringEvents(u); saveLocalData('recurringEvents', u, setSyncStatus); 
+        } else { 
+          const u = { ...eventsMap }; if (u[dateKey]) { u[dateKey] = u[dateKey].filter(e => e.id !== eventId); if (u[dateKey].length === 0) delete u[dateKey]; setEventsMap(u); saveLocalData('eventsMap', u, setSyncStatus); } 
+        }
+        showToast('Đã xóa sự kiện');
+      };
+      const nextMonth = () => { if (currentMonth === 11) { setCurrentMonth(0); setCurrentYear(p => p + 1); } else setCurrentMonth(p => p + 1); };
+      const prevMonth = () => { if (currentMonth === 0) { setCurrentMonth(11); setCurrentYear(p => p - 1); } else setCurrentMonth(p => p - 1); };
+      const goToToday = () => { const t = new Date(); setCurrentMonth(t.getMonth()); setCurrentYear(t.getFullYear()); setSelectedDate(formatDateYYYYMMDD(t)); };
+      
+      const onTouchStartHandler = (e) => { if (e.touches && e.touches.length > 0) { setTouchEnd(null); setTouchStart(e.touches[0].clientX); } };
+      const onTouchMoveHandler = (e) => { if (e.touches && e.touches.length > 0) { setTouchEnd(e.touches[0].clientX); } };
+      const onTouchEndHandler = () => { if (!touchStart || !touchEnd) return; const d = touchStart - touchEnd; if (d > 50) nextMonth(); if (d < -50) prevMonth(); };
+
+      const calendarGrid = useMemo(() => {
+        const days = []; const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay(); const startDay = firstDay === 0 ? 6 : firstDay - 1; 
+        const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+        for (let i = startDay - 1; i >= 0; i--) days.push({ day: prevMonthDays - i, isCurrentMonth: false });
+        for (let i = 1; i <= daysInMonth; i++) {
+          const dateObj = new Date(currentYear, currentMonth, i); const dateStr = formatDateYYYYMMDD(dateObj); const lunar = getLunarDate(dateObj);
+          let dayFixedEvents = []; const solarKey = `${i}-${currentMonth + 1}`; const lunarKey = `${lunar.day}-${lunar.month}`;
+          if (SOLAR_HOLIDAYS[solarKey]) dayFixedEvents.push(...SOLAR_HOLIDAYS[solarKey]);
+          if (LUNAR_HOLIDAYS[lunarKey]) dayFixedEvents.push(...LUNAR_HOLIDAYS[lunarKey]);
+          const isHoliday = dayFixedEvents.some(e => e.isHoliday);
+          const dayRecurring = recurringEvents.filter(ev => {
+            if (!ev.baseDate || dateStr < ev.baseDate) return false;
+            const parts = ev.baseDate.split('-'); if (parts.length !== 3) return false; const [bYear, bMonth, bDay] = parts;
+            if (ev.recurrence === 'yearly') return (currentMonth + 1) === parseInt(bMonth) && i === parseInt(bDay);
+            if (ev.recurrence === 'monthly') return i === parseInt(bDay);
+            if (ev.recurrence === 'weekly') return dateObj.getDay() === new Date(parseInt(bYear), parseInt(bMonth) - 1, parseInt(bDay)).getDay();
+            return false;
+          }).map(ev => ({...ev, isRecurring: true}));
+          const personalEvents = [...(eventsMap[dateStr] || []), ...dayRecurring].sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+          days.push({ day: i, isCurrentMonth: true, dateStr, lunarDay: lunar.day, lunarMonth: lunar.month, fixedEvents: dayFixedEvents, isHoliday, personalEvents });
+        }
+        const remaining = 42 - days.length; for (let i = 1; i <= remaining; i++) days.push({ day: i, isCurrentMonth: false });
+        return days;
+      }, [currentMonth, currentYear, eventsMap, recurringEvents]);
+
+      const currentMonthEvents = useMemo(() => {
+        let all = [];
+        calendarGrid.forEach(cell => {
+          if (cell.isCurrentMonth) {
+            if (cell.fixedEvents) cell.fixedEvents.forEach((ev, i) => all.push({ id: `fixed-${cell.dateStr}-${i}`, title: ev.title, time: "Cả ngày", isFixed: true, isCatholic: ev.isCatholic, dateStr: cell.dateStr }));
+            if (cell.personalEvents) cell.personalEvents.forEach(ev => all.push({ ...ev, dateStr: cell.dateStr, isFixed: false }));
+          }
+        });
+        return all.sort((a, b) => {
+          const dateA = a.dateStr || ""; const dateB = b.dateStr || ""; if (dateA !== dateB) return dateA.localeCompare(dateB);
+          const timeA = a.time || ""; const timeB = b.time || ""; if (timeA === "Cả ngày" && timeB !== "Cả ngày") return -1; if (timeA !== "Cả ngày" && timeB === "Cả ngày") return 1; return timeA.localeCompare(timeB);
+        });
+      }, [calendarGrid]);
+
+      const selectedCellData = calendarGrid.find(c => c.isCurrentMonth && c.dateStr === selectedDate);
+      const fixedEventsToRender = selectedCellData?.fixedEvents || [];
+      const personalEventsToRender = selectedCellData?.personalEvents || [];
+      const getCategoryColor = (category, type = 'bg') => {
+        const colors = { work: { bg: 'bg-emerald-500', text: 'text-emerald-600 dark:text-emerald-400', light: 'bg-emerald-50 dark:bg-emerald-950/50', border: 'border-emerald-200 dark:border-emerald-800' }, important: { bg: 'bg-red-500', text: 'text-red-600 dark:text-red-400', light: 'bg-red-50 dark:bg-red-950/50', border: 'border-red-200 dark:border-red-800' }, personal: { bg: 'bg-blue-500', text: 'text-blue-600 dark:text-blue-400', light: 'bg-blue-50 dark:bg-blue-950/50', border: 'border-blue-200 dark:border-blue-800' } };
+        return colors[category]?.[type] || colors.personal[type];
+      };
+
+      // --- HANDLERS HABITS ---
+      const getMonthKey = (month, year) => `${year}-${('0'+(month+1)).slice(-2)}`;
+      const saveHabitsToDb = (newHabits, newRecords) => saveLocalData('habitsData', { list: newHabits, records: newRecords }, setSyncStatus);
+      const handleAddHabit = () => {
+        if (!newHabitName.trim()) return;
+        const h = [...(habits || []), { id: Date.now().toString(), name: newHabitName.trim(), target: newHabitTarget }];
+        setHabits(h); setNewHabitName(''); setNewHabitTarget(21); saveHabitsToDb(h, habitRecords);
+        showToast('Đã tạo thói quen mới');
+      };
+      const handleUpdateHabit = () => {
+        if (!editingHabit || !editingHabit.name.trim()) return;
+        const h = (habits || []).map(item => item.id === editingHabit.id ? editingHabit : item);
+        setHabits(h); setEditingHabit(null); saveHabitsToDb(h, habitRecords);
+        showToast('Đã cập nhật thói quen');
+      };
+      const handleDeleteHabit = (id) => {
+        if (!window.confirm('Xóa thói quen này và toàn bộ lịch sử đánh dấu của nó?')) return;
+        const h = (habits || []).filter(h => h.id !== id); setHabits(h); saveHabitsToDb(h, habitRecords);
+        showToast('Đã xóa thói quen');
+      };
+      const handleToggleHabitDay = (id, day, m = habitMonth, y = habitYear) => {
+        triggerHaptic(35);
+        const mk = getMonthKey(m, y); const rec = { ...habitRecords };
+        if (!rec[mk]) rec[mk] = {}; if (!rec[mk][id]) rec[mk][id] = [];
+        const wasDone = rec[mk][id].includes(day);
+        if (wasDone) rec[mk][id] = rec[mk][id].filter(d => d !== day); else rec[mk][id].push(day);
+        setHabitRecords(rec); saveHabitsToDb(habits, rec);
+
+        // Kiểm tra nếu đạt 100% mục tiêu trong ngày hôm nay thì bắn pháo hoa
+        if (!wasDone && day === today.getDate() && m === today.getMonth() && y === today.getFullYear()) {
+          const allHabitsDone = (habits || []).every(h => (rec[mk]?.[h.id] || []).includes(day));
+          const allSkillsDone = (skills || []).every(s => (skillRecords[mk]?.[s.id] || []).includes(day));
+          if (allHabitsDone && allSkillsDone && ((habits?.length || 0) + (skills?.length || 0) > 0)) {
+            triggerConfetti();
+            showToast('Tuyệt vời! Bạn đã hoàn thành 100% mục tiêu hôm nay!');
+          }
+        }
+      };
+
+      // --- HANDLERS WISHLIST ---
+      const saveWishlistToDb = (newW) => saveLocalData('wishlists', newW, setSyncStatus);
+      const handleAddWishlist = (category) => {
+        const val = newWishlist[category] || ''; if (!val.trim()) return;
+        const item = { id: Date.now().toString(), title: val.trim(), completed: false };
+        const w = { ...wishlists, [category]: [item, ...(wishlists[category] || [])] };
+        setWishlists(w); setNewWishlist(p => ({ ...p, [category]: '' })); saveWishlistToDb(w);
+        showToast('Đã thêm vào danh sách');
+      };
+      const handleToggleWishlist = (category, id) => {
+        triggerHaptic(30);
+        const arr = (wishlists[category] || []).map(i => i.id === id ? { ...i, completed: !i.completed } : i);
+        arr.sort((a, b) => a.completed === b.completed ? 0 : a.completed ? 1 : -1);
+        const w = { ...wishlists, [category]: arr }; setWishlists(w); saveWishlistToDb(w);
+      };
+      const handleDeleteWishlist = (category, id) => {
+        if (!window.confirm('Xóa mục tiêu này khỏi danh sách?')) return;
+        const w = { ...wishlists, [category]: (wishlists[category] || []).filter(i => i.id !== id) };
+        setWishlists(w); saveWishlistToDb(w);
+      };
+      const renderWishlistSection = (title, icon, category, colorClass) => {
+        const allItems = wishlists[category] || [];
+        const completedCount = allItems.filter(i => i.completed).length;
+        const items = allItems.filter(i => {
+          if (wishlistFilter === 'pending') return !i.completed;
+          if (wishlistFilter === 'done') return i.completed;
+          return true;
+        });
+        return (
+          <section className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800 mb-6">
+            <div className="flex justify-between items-center mb-4 border-b border-slate-100 dark:border-zinc-800 pb-3">
+              <h3 className={`font-bold text-lg flex items-center gap-2 ${colorClass.text}`}>{icon} {title}</h3><span className="text-xs font-bold bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 px-2 py-1 rounded-lg">{completedCount}/{allItems.length}</span>
+            </div>
+            <div className="space-y-2 mb-4 max-h-64 overflow-y-auto pr-1">
+              {items.length === 0 ? <p className="text-center text-sm text-slate-400 py-3 italic">Không có mục nào.</p> : (
+                items.map(item => (
+                  <div key={item.id} className="flex items-center gap-3 group py-1">
+                    <button onClick={() => handleToggleWishlist(category, item.id)} className={`shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${item.completed ? `${colorClass.bg} border-transparent text-white` : 'border-slate-300 dark:border-zinc-600 text-transparent'}`}><Check className="text-xs" /></button>
+                    <span className={`flex-1 text-sm font-medium transition-all ${item.completed ? 'text-slate-400 line-through' : 'text-slate-700 dark:text-zinc-200'}`}>{item.title}</span>
+                    <button onClick={() => handleDeleteWishlist(category, item.id)} className="text-slate-300 dark:text-zinc-600 hover:text-red-500 p-2 active:scale-95 transition-opacity"><Trash2 className="text-base" /></button>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="flex gap-2">
+              <input type="text" value={newWishlist[category] || ''} onChange={(e) => setNewWishlist(prev => ({...prev, [category]: e.target.value}))} onKeyDown={(e) => e.key === 'Enter' && handleAddWishlist(category)} placeholder="Thêm mục mới..." className={`flex-1 p-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 outline-none text-sm transition-all focus:ring-2 ${colorClass.ring}`}/>
+              <button onClick={() => handleAddWishlist(category)} disabled={!(newWishlist[category] || '').trim()} className={`text-white p-3 rounded-xl disabled:opacity-50 active:scale-95 transition-all ${colorClass.bg}`}><Plus className="text-lg" /></button>
+            </div>
+          </section>
+        )
+      };
+
+      // --- HANDLERS QUOTES ---
+      const saveQuotesToDb = (newQuotes) => saveLocalData('quotes', newQuotes, setSyncStatus);
+      const handleAddQuote = () => {
+        if (!newQuoteText.trim()) return;
+        const updated = [{ id: Date.now().toString(), text: newQuoteText.trim() }, ...(quotes || [])];
+        setQuotes(updated); setNewQuoteText(''); saveQuotesToDb(updated);
+        showToast('Đã lưu câu nói hay');
+      };
+      const handleDeleteQuote = (id) => {
+        if (!window.confirm('Xóa câu nói tâm đắc này?')) return;
+        const updated = (quotes || []).filter(q => q.id !== id); setQuotes(updated); saveQuotesToDb(updated);
+      };
+      const handleUpdateQuote = () => {
+        if (!editingQuote || !editingQuote.text.trim()) return;
+        const updated = (quotes || []).map(q => q.id === editingQuote.id ? editingQuote : q);
+        setQuotes(updated); setEditingQuote(null); saveQuotesToDb(updated);
+        showToast('Đã cập nhật câu nói');
+      };
+
+      // --- HANDLERS SKILLS ---
+      const saveSkillsToDb = (newSkills, newRecords) => saveLocalData('skillsData', { list: newSkills, records: newRecords }, setSyncStatus);
+      const handleAddSkill = () => {
+        if (!newSkillName.trim()) return;
+        const s = [...(skills || []), { id: Date.now().toString(), name: newSkillName.trim(), target: newSkillTarget }];
+        setSkills(s); setNewSkillName(''); setNewSkillTarget(15); saveSkillsToDb(s, skillRecords);
+        showToast('Đã tạo kỹ năng mới');
+      };
+      const handleDeleteSkill = (id) => {
+        if (!window.confirm('Xóa kỹ năng này và toàn bộ tiến độ luyện tập?')) return;
+        const s = (skills || []).filter(sk => sk.id !== id); setSkills(s); saveSkillsToDb(s, skillRecords);
+      };
+      const handleUpdateSkill = () => {
+        if (!editingSkill || !editingSkill.name.trim()) return;
+        const s = (skills || []).map(sk => sk.id === editingSkill.id ? editingSkill : sk);
+        setSkills(s); setEditingSkill(null); saveSkillsToDb(s, skillRecords);
+        showToast('Đã cập nhật kỹ năng');
+      };
+      const handleToggleSkillDay = (id, day, m = skillMonth, y = skillYear, forceCheck = false) => {
+        triggerHaptic(35);
+        const mk = getMonthKey(m, y); const rec = { ...skillRecords };
+        if (!rec[mk]) rec[mk] = {}; if (!rec[mk][id]) rec[mk][id] = [];
+        const wasDone = rec[mk][id].includes(day);
+        if (forceCheck) {
+          if (!wasDone) rec[mk][id].push(day);
+        } else {
+          if (wasDone) rec[mk][id] = rec[mk][id].filter(d => d !== day); else rec[mk][id].push(day);
+        }
+        setSkillRecords(rec); saveSkillsToDb(skills, rec);
+
+        if (!wasDone && day === today.getDate() && m === today.getMonth() && y === today.getFullYear()) {
+          const allHabitsDone = (habits || []).every(h => (habitRecords[mk]?.[h.id] || []).includes(day));
+          const allSkillsDone = (skills || []).every(s => (rec[mk]?.[s.id] || []).includes(day));
+          if (allHabitsDone && allSkillsDone && ((habits?.length || 0) + (skills?.length || 0) > 0)) {
+            triggerConfetti();
+            showToast('Tuyệt vời! Bạn đã hoàn thành 100% mục tiêu hôm nay!');
+          }
+        }
+      };
+      toggleSkillRef.current = handleToggleSkillDay;
+
+      // --- HANDLERS QUICK NOTES & CHUYỂN ĐỔI 1 CHẠM ---
+      const saveQuickNotesToDb = (newNotes) => saveLocalData('quickNotes', newNotes, setSyncStatus);
+      const handleAddQuickNote = () => {
+        if (!newQuickNoteText.trim()) return;
+        setIsSavingQuickNote(true);
+        const newNote = { id: Date.now().toString(), text: newQuickNoteText.trim(), createdAt: new Date().toISOString() };
+        const updated = [newNote, ...(quickNotes || [])];
+        setQuickNotes(updated);
+        setNewQuickNoteText('');
+        saveQuickNotesToDb(updated);
+        setIsSavingQuickNote(false);
+        showToast('Đã ghi nhận ý tưởng nhanh');
+      };
+      const handleDeleteQuickNote = (id) => {
+        const updated = (quickNotes || []).filter(n => n.id !== id);
+        setQuickNotes(updated);
+        saveQuickNotesToDb(updated);
+      };
+      const handleCopyQuickNote = (text) => {
+        try {
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          textArea.style.position = 'fixed';
+          textArea.style.opacity = '0';
+          document.body.appendChild(textArea);
+          textArea.focus();
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          showToast('Đã sao chép vào bộ nhớ tạm!');
+        } catch (err) {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(text);
+            showToast('Đã sao chép vào bộ nhớ tạm!');
+          }
+        }
+      };
+      // [PREMIUM 3] Biến Ý tưởng nhanh thành Sự kiện Lịch hoặc Mục tiêu
+      const handleConvertNoteToEvent = (note) => {
+        const tStr = formatDateYYYYMMDD(today);
+        const newEv = { id: Date.now().toString(), title: note.text, time: '09:00', category: 'personal' };
+        const u = { ...eventsMap };
+        if (!u[tStr]) u[tStr] = [];
+        u[tStr] = [...u[tStr], newEv];
+        setEventsMap(u);
+        saveLocalData('eventsMap', u, setSyncStatus);
+        handleDeleteQuickNote(note.id);
+        setIsQuickNoteOpen(false);
+        setSelectedDate(tStr);
+        setActiveTab('calendar');
+        showToast('Đã chuyển thành Sự kiện hôm nay!');
+      };
+      const handleConvertNoteToWishlist = (note) => {
+        const item = { id: Date.now().toString(), title: note.text, completed: false };
+        const w = { ...wishlists, books: [item, ...(wishlists.books || [])] };
+        setWishlists(w);
+        saveWishlistToDb(w);
+        handleDeleteQuickNote(note.id);
+        setIsQuickNoteOpen(false);
+        setActiveTab('wishlist');
+        showToast('Đã chuyển sang Danh sách Mục tiêu!');
+      };
+
+      const lifeWeeksData = useMemo(() => {
+        const targetAgeRaw = profile.targetAge;
+        if (!profile.dob || targetAgeRaw === '' || isNaN(targetAgeRaw) || Number(targetAgeRaw) <= 0) return null;
+        const parts = profile.dob.split('-');
+        if (parts.length !== 3) return null;
+        const birthDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+        if (isNaN(birthDate.getTime())) return null; 
+        const safeTargetAge = Math.min(Number(targetAgeRaw), 120);
+        const currentDate = new Date();
+        const ageInMs = currentDate.getTime() - birthDate.getTime();
+        const ageInYearsPrecise = ageInMs / (1000 * 60 * 60 * 24 * 365.25);
+        const totalWeeks = Math.max(0, Math.floor(safeTargetAge * 52));
+        const weeksLived = Math.max(0, Math.floor(ageInYearsPrecise * 52));
+        const actualLived = Math.min(weeksLived, totalWeeks);
+        const remaining = Math.max(0, totalWeeks - actualLived);
+        return { totalWeeks, actualLived, remaining, safeTargetAge };
+      }, [profile.dob, profile.targetAge]);
+
+      const getGreeting = () => {
+        const h = today.getHours();
+        if (h < 12) return 'Chào buổi sáng';
+        if (h < 18) return 'Chào buổi chiều';
+        return 'Chào buổi tối';
+      };
+
+      const dashboardEvents = useMemo(() => {
+        let all = [];
+        const todayStr = formatDateYYYYMMDD(today);
+        const lunar = getLunarDate(today);
+        const solarKey = `${today.getDate()}-${today.getMonth() + 1}`;
+        const lunarKey = `${lunar.day}-${lunar.month}`;
+        if (SOLAR_HOLIDAYS[solarKey]) SOLAR_HOLIDAYS[solarKey].forEach(e => all.push({...e, isFixed: true, time: "Cả ngày"}));
+        if (LUNAR_HOLIDAYS[lunarKey]) LUNAR_HOLIDAYS[lunarKey].forEach(e => all.push({...e, isFixed: true, time: "Cả ngày"}));
+        recurringEvents.forEach(ev => {
+          if (!ev.baseDate || todayStr < ev.baseDate) return;
+          const parts = ev.baseDate.split('-'); if (parts.length !== 3) return; const [bYear, bMonth, bDay] = parts;
+          let occurs = false;
+          if (ev.recurrence === 'yearly') occurs = (today.getMonth() + 1) === parseInt(bMonth) && today.getDate() === parseInt(bDay);
+          if (ev.recurrence === 'monthly') occurs = today.getDate() === parseInt(bDay);
+          if (ev.recurrence === 'weekly') occurs = today.getDay() === new Date(parseInt(bYear), parseInt(bMonth) - 1, parseInt(bDay)).getDay();
+          if (occurs) all.push({...ev, isRecurring: true});
+        });
+        if (eventsMap[todayStr]) eventsMap[todayStr].forEach(ev => all.push({...ev, isFixed: false}));
+        return all.sort((a,b) => {
+          const ta = a.time || ""; const tb = b.time || "";
+          if (ta === "Cả ngày" && tb !== "Cả ngày") return -1;
+          if (ta !== "Cả ngày" && tb === "Cả ngày") return 1;
+          return ta.localeCompare(tb);
+        });
+      }, [eventsMap, recurringEvents]);
+
+      const dailyCompletionStats = useMemo(() => {
+        const tDay = today.getDate();
+        const mk = `${today.getFullYear()}-${('0'+(today.getMonth()+1)).slice(-2)}`;
+        const totalHabits = (habits || []).length;
+        const doneHabits = (habits || []).filter(h => (habitRecords[mk]?.[h.id] || []).includes(tDay)).length;
+        const totalSkills = (skills || []).length;
+        const doneSkills = (skills || []).filter(s => (skillRecords[mk]?.[s.id] || []).includes(tDay)).length;
+        const total = totalHabits + totalSkills;
+        const done = doneHabits + doneSkills;
+        const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+        return { total, done, percent };
+      }, [habits, habitRecords, skills, skillRecords]);
+
+      // Kết quả Tìm kiếm toàn cục
+      const searchResults = useMemo(() => {
+        const q = globalSearchQuery.trim().toLowerCase();
+        if (!q) return null;
+        const foundEvents = [];
+        Object.entries(eventsMap).forEach(([dStr, list]) => {
+          (list || []).forEach(ev => {
+            if ((ev.title || '').toLowerCase().includes(q)) foundEvents.push({ ...ev, dateStr: dStr });
+          });
+        });
+        const foundQuotes = (quotes || []).filter(item => (item.text || '').toLowerCase().includes(q));
+        const foundNotes = (quickNotes || []).filter(item => (item.text || '').toLowerCase().includes(q));
+        return { events: foundEvents, quotes: foundQuotes, notes: foundNotes };
+      }, [globalSearchQuery, eventsMap, quotes, quickNotes]);
+
+      const motivationalQuote = useMemo(() => {
+        if (quotes && quotes.length > 0) {
+          const d = new Date();
+          const dayOfYear = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+          return quotes[dayOfYear % quotes.length].text;
+        }
+        return profile.dreams || "Hãy thiết lập ước mơ của bạn ở Tab Hồ Sơ!";
+      }, [quotes, profile.dreams]);
+
+      // MÀN HÌNH KHÓA BẢO MẬT MÃ PIN
+      if (isLocked) {
+        return (
+          <div className="min-h-screen bg-slate-900 text-white flex flex-col items-center justify-center p-6 select-none">
+            <div className="w-16 h-16 rounded-3xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center mb-5 text-blue-400">
+              <Lock className="text-3xl" />
+            </div>
+            <h2 className="text-xl font-bold mb-1">Không Gian Riêng Tư</h2>
+            <p className="text-slate-400 text-xs mb-8">Nhập mã PIN 4 số của Thuận để tiếp tục</p>
+            <div className="flex gap-4 mb-10">
+              {[0, 1, 2, 3].map(idx => (
+                <div key={idx} className={`w-4 h-4 rounded-full transition-all ${pinEntry.length > idx ? 'bg-blue-500 scale-110' : 'bg-slate-700'}`}></div>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 gap-4 max-w-[260px] w-full">
+              {['1','2','3','4','5','6','7','8','9','','0','⌫'].map((key, idx) => (
+                key === '' ? <div key={idx}></div> : (
+                  <button
+                    key={idx}
+                    onClick={() => key === '⌫' ? setPinEntry(p => p.slice(0, -1)) : handlePinDigit(key)}
+                    className="h-16 rounded-2xl bg-slate-800/80 active:bg-blue-600 text-xl font-bold flex items-center justify-center transition-colors border border-slate-700/50"
+                  >
+                    {key}
+                  </button>
+                )
+              ))}
+            </div>
+            {toastMsg && <div className="mt-6 text-xs text-rose-400 font-bold">{toastMsg}</div>}
+          </div>
+        );
+      }
+
+      const isExtraTabActive = ['profile', 'lifeweeks', 'quotes', 'skills'].includes(activeTab);
+
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-slate-800 dark:text-zinc-100 pb-24 transition-colors duration-200" onTouchStart={handleGlobalTouchStart} onTouchMove={handleGlobalTouchMove} onTouchEnd={handleGlobalTouchEnd}>
+          
+          {/* TOAST THÔNG BÁO */}
+          {toastMsg && (
+            <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-slate-900/95 dark:bg-zinc-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-slate-700">
+              <CheckCircle2 className="text-emerald-400 text-base" /> {toastMsg}
+            </div>
+          )}
+
+          {/* HEADER TỔNG */}
+          <div className="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md sticky top-0 z-30 px-5 py-4 pt-safe border-b border-slate-200 dark:border-zinc-800 flex justify-between items-center shadow-sm">
+            <h1 className="text-xl font-bold tracking-wide text-slate-800 dark:text-zinc-100">
+              {activeTab === 'home' ? 'Tổng Quan' : activeTab === 'profile' ? 'Hồ Sơ Của Tôi' : activeTab === 'calendar' ? 'Lịch & Sự Kiện' : activeTab === 'habits' ? 'Quản Lý Thói Quen' : activeTab === 'lifeweeks' ? 'Tuần Cuộc Đời' : activeTab === 'quotes' ? 'Câu Nói Hay' : activeTab === 'skills' ? 'Kỹ Năng Mới' : 'Danh Sách Mong Muốn'}
+            </h1>
+            <div className="flex items-center gap-2">
+              <button onClick={() => setIsDarkMode(p => !p)} className="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-amber-400 active:scale-90 transition-transform" title="Chuyển giao diện Sáng / Tối">
+                {isDarkMode ? <Sun className="text-base" /> : <Moon className="text-base" />}
+              </button>
+              <button onClick={() => syncFromCloud()} className="bg-slate-100 dark:bg-zinc-800 active:scale-95 px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 transition-all">
+                {syncStatus === 'syncing' ? <><Loader2 className="text-sm text-blue-500" /> Đang đồng bộ</>
+                 : syncStatus === 'synced' ? <><Cloud className="text-sm text-emerald-500" /> Đã đồng bộ</>
+                 : syncStatus === 'error' ? <><AlertCircle className="text-sm text-red-500" /> Lỗi mạng</>
+                 : <><Cloud className="text-sm text-slate-400" /> Ngoại tuyến</>}
+              </button>
+            </div>
+          </div>
+
+          {/* TAB 0: HOME */}
+          <div className={`${activeTab === 'home' ? 'block' : 'hidden'} pb-10`}>
+            <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-6 pt-8 rounded-b-[2rem] shadow-lg text-white">
+              <div className="text-[10px] font-bold bg-white/20 inline-block px-3 py-1 rounded-full mb-3 uppercase tracking-wider backdrop-blur-sm">{getGreeting()}</div>
+              <h2 className="text-3xl font-bold mb-1">{profile.name ? profile.name.split(' ').pop() : 'Bạn!'}</h2>
+              <p className="text-blue-100 font-medium text-sm mb-5">Hôm nay: {today.toLocaleDateString('vi-VN')} {getLunarDate(today).day ? `(ÂL: ${getLunarDate(today).day}/${getLunarDate(today).month})` : ''}</p>
+              
+              {/* Thanh tiến độ trong ngày */}
+              {dailyCompletionStats.total > 0 && (
+                <div className="bg-white/15 p-3.5 rounded-2xl mb-4 backdrop-blur-sm border border-white/15">
+                  <div className="flex justify-between items-center text-xs font-bold mb-1.5">
+                    <span className="flex items-center gap-1.5"><Trophy className="text-amber-300 text-sm" /> Tiến độ mục tiêu hôm nay</span>
+                    <span>{dailyCompletionStats.done}/{dailyCompletionStats.total} ({dailyCompletionStats.percent}%)</span>
+                  </div>
+                  <div className="h-2 bg-black/20 rounded-full overflow-hidden">
+                    <div className={`h-full transition-all duration-500 ${dailyCompletionStats.percent === 100 ? 'bg-amber-400' : 'bg-emerald-400'}`} style={{ width: `${dailyCompletionStats.percent}%` }}></div>
+                  </div>
+                </div>
+              )}
+
+              <div className="bg-white/10 p-4 rounded-2xl border border-white/20 backdrop-blur-sm relative overflow-hidden">
+                <Quote className="text-6xl text-white/5 absolute -right-2 -bottom-2" />
+                <p className="italic text-sm font-medium relative z-10 leading-relaxed">"{motivationalQuote}"</p>
+              </div>
+            </div>
+
+            <main className="max-w-md mx-auto p-4 space-y-5 -mt-4 relative z-10">
+              {/* [PREMIUM 4] Thanh Tìm Kiếm Toàn Cục */}
+              <div className="bg-white dark:bg-zinc-900 p-2 rounded-2xl shadow-sm border border-slate-100 dark:border-zinc-800 flex items-center gap-2 px-3.5">
+                <MagnifyingGlass className="text-slate-400 text-lg shrink-0" />
+                <input
+                  type="text"
+                  value={globalSearchQuery}
+                  onChange={(e) => setGlobalSearchQuery(e.target.value)}
+                  placeholder="Tìm kiếm sự kiện, câu nói, ý tưởng nhanh..."
+                  className="flex-1 py-2 bg-transparent outline-none text-sm text-slate-700 dark:text-zinc-200 placeholder-slate-400"
+                />
+                {globalSearchQuery && (
+                  <button onClick={() => setGlobalSearchQuery('')} className="text-slate-400 p-1"><X className="text-sm" /></button>
+                )}
+              </div>
+
+              {/* Kết quả tìm kiếm nếu đang gõ từ khóa */}
+              {searchResults && (
+                <section className="bg-white dark:bg-zinc-900 p-4 rounded-3xl shadow-md border border-blue-200 dark:border-blue-900 space-y-3">
+                  <div className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">Kết quả tìm kiếm ({searchResults.events.length + searchResults.quotes.length + searchResults.notes.length})</div>
+                  {searchResults.events.length === 0 && searchResults.quotes.length === 0 && searchResults.notes.length === 0 ? (
+                    <p className="text-xs text-slate-400 italic py-2">Không tìm thấy nội dung phù hợp.</p>
+                  ) : (
+                    <div className="space-y-2 max-h-60 overflow-y-auto">
+                      {searchResults.events.map((ev, i) => (
+                        <div key={`se-${i}`} onClick={() => { setSelectedDate(ev.dateStr); setActiveTab('calendar'); setGlobalSearchQuery(''); }} className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-xs cursor-pointer flex justify-between items-center">
+                          <span className="font-semibold">{ev.title}</span>
+                          <span className="text-[10px] text-blue-600 dark:text-blue-400 font-bold">{formatDisplayDate(ev.dateStr)}</span>
+                        </div>
+                      ))}
+                      {searchResults.quotes.map((qt) => (
+                        <div key={`sq-${qt.id}`} onClick={() => { setActiveTab('quotes'); setGlobalSearchQuery(''); }} className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-xs cursor-pointer italic">
+                          "{qt.text}"
+                        </div>
+                      ))}
+                      {searchResults.notes.map((nt) => (
+                        <div key={`sn-${nt.id}`} onClick={() => { setIsQuickNoteOpen(true); setGlobalSearchQuery(''); }} className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-xs cursor-pointer flex items-center gap-2">
+                          <Zap className="text-amber-500 shrink-0" /> <span>{nt.text}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              <section className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="font-bold text-slate-800 dark:text-zinc-100 flex items-center gap-2"><CalendarIcon className="text-xl text-blue-500"/> Hôm nay có gì?</h3>
+                  <button onClick={() => setActiveTab('calendar')} className="text-xs text-blue-500 font-bold bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-lg">Xem lịch</button>
+                </div>
+                <div className="space-y-3">
+                  {dashboardEvents.length === 0 ? (
+                    <div className="text-center py-5 text-slate-400 text-sm bg-slate-50 dark:bg-zinc-800/50 rounded-2xl border border-dashed dark:border-zinc-700">Bạn không có sự kiện nào hôm nay.</div>
+                  ) : (
+                    dashboardEvents.map((ev, idx) => (
+                      <div key={idx} className={`flex items-center gap-3 p-3 rounded-2xl border ${ev.isFixed ? (ev.isCatholic ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-100 dark:border-purple-900' : 'bg-red-50 dark:bg-red-950/40 border-red-100 dark:border-red-900') : getCategoryColor(ev.category, 'light') + ' ' + getCategoryColor(ev.category, 'border')}`}>
+                        <div className={`font-bold text-xs px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 shadow-sm ${ev.isFixed ? (ev.isCatholic ? 'text-purple-600' : 'text-red-600') : getCategoryColor(ev.category, 'text')}`}>{ev.time}</div>
+                        <span className="text-slate-700 dark:text-zinc-200 font-medium text-sm flex-1">{ev.title} {ev.isRecurring && <Repeat className="text-xs text-indigo-400 inline ml-1" />}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </section>
+
+              <section className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800">
+                 <div className="flex justify-between items-center mb-4">
+                  <h3 className="font-bold text-slate-800 dark:text-zinc-100 flex items-center gap-2"><Activity className="text-xl text-emerald-500"/> Thói quen cần duy trì</h3>
+                  <button onClick={() => setActiveTab('habits')} className="text-xs text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">Quản lý</button>
+                </div>
+                <div className="space-y-3">
+                  {(habits || []).length === 0 ? (
+                    <div className="text-center py-5 text-slate-400 text-sm bg-slate-50 dark:bg-zinc-800/50 rounded-2xl border border-dashed dark:border-zinc-700">Chưa có thói quen.</div>
+                  ) : (
+                    (habits || []).map(habit => {
+                      const tDay = today.getDate(); const tMonth = today.getMonth(); const tYear = today.getFullYear();
+                      const monthKey = `${tYear}-${('0'+(tMonth+1)).slice(-2)}`;
+                      const isCompleted = (habitRecords[monthKey]?.[habit.id] || []).includes(tDay);
+                      const streak = calculateStreak(habitRecords, habit.id);
+                      return (
+                        <div key={habit.id} className="flex justify-between items-center p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-800">
+                           <div className="flex items-center gap-2 flex-1 pr-2">
+                             <span className={`text-sm font-medium transition-all ${isCompleted ? 'text-slate-400 line-through' : 'text-slate-700 dark:text-zinc-200'}`}>{habit.name}</span>
+                             {streak > 0 && <span className="text-[10px] font-bold bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 px-2 py-0.5 rounded-full flex items-center gap-0.5 shrink-0"><Flame className="text-xs" />{streak}</span>}
+                           </div>
+                           <button onClick={() => handleToggleHabitDay(habit.id, tDay, tMonth, tYear)} className={`shrink-0 w-9 h-9 flex items-center justify-center rounded-xl transition-all active:scale-95 ${isCompleted ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' : 'bg-white dark:bg-zinc-900 border-2 border-slate-200 dark:border-zinc-700 text-transparent'}`}>
+                             <Check className="text-lg" />
+                           </button>
+                        </div>
+                      )
+                    })
+                  )}
+                </div>
+              </section>
+
+              <section className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800">
+                 <div className="flex justify-between items-center mb-4">
+                  <h3 className="font-bold text-slate-800 dark:text-zinc-100 flex items-center gap-2"><Lightbulb className="text-xl text-fuchsia-500"/> Kỹ năng đang rèn</h3>
+                  <button onClick={() => setActiveTab('skills')} className="text-xs text-fuchsia-600 dark:text-fuchsia-400 font-bold bg-fuchsia-50 dark:bg-fuchsia-950/60 px-2.5 py-1 rounded-lg">Quản lý</button>
+                </div>
+                <div className="space-y-3">
+                  {(skills || []).length === 0 ? (
+                    <div className="text-center py-5 text-slate-400 text-sm bg-slate-50 dark:bg-zinc-800/50 rounded-2xl border border-dashed dark:border-zinc-700">Chưa có kỹ năng.</div>
+                  ) : (
+                    (skills || []).map(skill => {
+                      const tDay = today.getDate(); const tMonth = today.getMonth(); const tYear = today.getFullYear();
+                      const monthKey = `${tYear}-${('0'+(tMonth+1)).slice(-2)}`;
+                      const isCompleted = (skillRecords[monthKey]?.[skill.id] || []).includes(tDay);
+                      const streak = calculateStreak(skillRecords, skill.id);
+                      return (
+                        <div key={skill.id} className="flex justify-between items-center p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-800">
+                           <div className="flex items-center gap-2 flex-1 pr-2">
+                             <span className={`text-sm font-medium transition-all ${isCompleted ? 'text-slate-400 line-through' : 'text-slate-700 dark:text-zinc-200'}`}>{skill.name}</span>
+                             {streak > 0 && <span className="text-[10px] font-bold bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 px-2 py-0.5 rounded-full flex items-center gap-0.5 shrink-0"><Flame className="text-xs" />{streak}</span>}
+                           </div>
+                           <div className="flex items-center gap-1.5">
+                             <button onClick={() => { setPomoSkill(skill); setPomoSeconds(25 * 60); setPomoRunning(true); }} className="w-9 h-9 rounded-xl bg-fuchsia-100 dark:bg-fuchsia-950/70 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center active:scale-95" title="Tập trung 25 phút"><Timer className="text-lg" /></button>
+                             <button onClick={() => handleToggleSkillDay(skill.id, tDay, tMonth, tYear)} className={`shrink-0 w-9 h-9 flex items-center justify-center rounded-xl transition-all active:scale-95 ${isCompleted ? 'bg-fuchsia-500 text-white shadow-md shadow-fuchsia-500/20' : 'bg-white dark:bg-zinc-900 border-2 border-slate-200 dark:border-zinc-700 text-transparent'}`}>
+                               <Check className="text-lg" />
+                             </button>
+                           </div>
+                        </div>
+                      )
+                    })
+                  )}
+                </div>
+              </section>
+            </main>
+          </div>
+
+          {/* TAB 1: PROFILE */}
+          <div className={`${activeTab === 'profile' ? 'block' : 'hidden'} pb-10`}>
+            <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageUpload} className="hidden" />
+            <div className="bg-gradient-to-br from-blue-600 to-indigo-700 pb-6 rounded-b-[2rem] shadow-lg -mt-16 pt-20">
+              <div className="flex flex-col items-center mt-2 px-4 text-center">
+                <div className="relative cursor-pointer group" onClick={() => fileInputRef.current?.click()}>
+                  <div className="w-28 h-28 bg-white rounded-full p-1 shadow-xl group-active:scale-95 transition-transform">
+                    <div className="w-full h-full bg-slate-200 rounded-full flex items-center justify-center overflow-hidden border-2 border-dashed border-slate-300 relative">
+                      {profile.avatar ? <img src={profile.avatar} alt="Avatar" className="w-full h-full object-cover" /> : <User className="text-4xl text-slate-400" />}
+                    </div>
+                  </div>
+                  <button className="absolute bottom-0 right-1 bg-blue-500 w-9 h-9 flex items-center justify-center rounded-full text-white shadow-lg border-2 border-white"><Camera className="text-base" /></button>
+                </div>
+                <div className="mt-4 bg-white/20 px-3 py-1 rounded-full text-[10px] font-bold text-white uppercase tracking-wider mb-1">{getGreeting()}</div>
+                <h2 className="text-2xl font-bold text-white">{profile.name || 'Chưa nhập tên'}</h2>
+                <p className="text-blue-100 font-medium mt-1 text-sm">{profile.dob ? `${calculateAge(profile.dob)} • Sinh ngày ${formatDisplayDate(profile.dob)}` : 'Chưa cập nhật ngày sinh'}</p>
+              </div>
+            </div>
+
+            <main className="p-4 space-y-6 max-w-md mx-auto -mt-4 relative z-10">
+              <section className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800 space-y-4">
+                <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider">Thông Tin Cơ Bản</h3>
+                <div className="space-y-4">
+                  <div><label className="block text-sm font-semibold mb-1.5">Họ và tên</label><input type="text" name="name" value={profile.name || ''} onChange={handleProfileChange} className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 outline-none" /></div>
+                  <div><label className="block text-sm font-semibold mb-1.5">Ngày sinh</label><input type="date" name="dob" value={profile.dob || ''} onChange={handleProfileChange} className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 outline-none" /></div>
+                </div>
+              </section>
+
+              <section className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800 space-y-5">
+                <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider">Thông Tin Liên Hệ</h3>
+                <div><label className="block text-sm font-semibold mb-1.5 flex items-center gap-2"><Mail className="text-base text-slate-400" /> Email</label><input type="email" name="email" value={profile.email || ''} onChange={handleProfileChange} className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 outline-none"/></div>
+                <div>
+                  <div className="flex justify-between items-center mb-1.5"><label className="text-sm font-semibold flex items-center gap-2"><Phone className="text-base text-slate-400" /> SĐT</label><button onClick={() => addArrayItem('phones')} className="text-blue-600 bg-blue-50 dark:bg-blue-950 px-2.5 py-1 rounded-lg text-xs font-bold">+ Thêm</button></div>
+                  <div className="space-y-3">{(profile.phones || []).map((phone, idx) => (<div key={idx} className="flex gap-2"><input type="tel" value={phone} onChange={(e) => handleArrayChange('phones', idx, e.target.value)} className="flex-1 p-3.5 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 outline-none" />{(profile.phones || []).length > 1 && (<button onClick={() => removeArrayItem('phones', idx)} className="p-3.5 text-red-400 bg-red-50 dark:bg-red-950/50 rounded-2xl"><Trash2 className="text-lg" /></button>)}</div>))}</div>
+                </div>
+                <div>
+                  <div className="flex justify-between items-center mb-1.5"><label className="text-sm font-semibold flex items-center gap-2"><LinkIcon className="text-base text-slate-400" /> Link</label><button onClick={() => addArrayItem('links')} className="text-blue-600 bg-blue-50 dark:bg-blue-950 px-2.5 py-1 rounded-lg text-xs font-bold">+ Thêm</button></div>
+                  <div className="space-y-3">{(profile.links || []).map((link, idx) => (<div key={idx} className="flex gap-2"><input type="url" value={link} onChange={(e) => handleArrayChange('links', idx, e.target.value)} className="flex-1 p-3.5 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 outline-none" />{(profile.links || []).length > 1 && (<button onClick={() => removeArrayItem('links', idx)} className="p-3.5 text-red-400 bg-red-50 dark:bg-red-950/50 rounded-2xl"><Trash2 className="text-lg" /></button>)}</div>))}</div>
+                </div>
+              </section>
+
+              <section className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 p-5 rounded-3xl border border-amber-100 dark:border-amber-900/50 space-y-5">
+                <h3 className="text-sm font-bold text-amber-600 uppercase tracking-wider flex items-center gap-2"><Star className="text-base" /> Định Hướng Bản Thân</h3>
+                <div><label className="block text-sm font-semibold mb-1.5">Bio</label><textarea name="bio" value={profile.bio || ''} onChange={handleProfileChange} rows={2} className="w-full p-3.5 rounded-2xl border border-white dark:border-zinc-700 bg-white/80 dark:bg-zinc-900 outline-none resize-none shadow-sm"></textarea></div>
+                <div><label className="block text-sm font-semibold mb-1.5">Ước mơ</label><textarea name="dreams" value={profile.dreams || ''} onChange={handleProfileChange} rows={3} className="w-full p-3.5 rounded-2xl border border-white dark:border-zinc-700 bg-white/80 dark:bg-zinc-900 outline-none resize-none shadow-sm"></textarea></div>
+              </section>
+
+              <section className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800 space-y-6">
+                <div>
+                  <div className="flex justify-between items-center mb-3"><h3 className="text-sm font-bold text-pink-500 uppercase tracking-wider flex items-center gap-2"><Heart className="text-base" /> Sở Thích</h3><button onClick={() => addArrayItem('hobbies')} className="text-pink-600 bg-pink-50 dark:bg-pink-950 px-2.5 py-1 rounded-lg text-xs font-bold">+ Thêm</button></div>
+                  <div className="space-y-3">{(profile.hobbies || []).map((hobby, idx) => (<div key={idx} className="flex gap-2"><input type="text" value={hobby} onChange={(e) => handleArrayChange('hobbies', idx, e.target.value)} className="flex-1 p-3.5 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 outline-none" />{(profile.hobbies || []).length > 1 && (<button onClick={() => removeArrayItem('hobbies', idx)} className="p-3.5 text-slate-400 hover:text-red-500"><Trash2 className="text-lg" /></button>)}</div>))}</div>
+                </div>
+                <div className="h-px bg-slate-100 dark:bg-zinc-800 w-full"></div>
+                <div>
+                  <div className="flex justify-between items-center mb-3"><h3 className="text-sm font-bold text-indigo-500 uppercase tracking-wider flex items-center gap-2"><ListChecks className="text-base" /> Quy Tắc Bản Thân</h3><button onClick={() => addArrayItem('rules')} className="text-indigo-600 bg-indigo-50 dark:bg-indigo-950 px-2.5 py-1 rounded-lg text-xs font-bold">+ Thêm</button></div>
+                  <div className="space-y-3">{(profile.rules || []).map((rule, idx) => (<div key={idx} className="flex gap-3 items-start bg-slate-50 dark:bg-zinc-800 p-2 pl-3 rounded-2xl border border-slate-100 dark:border-zinc-700"><div className="mt-2.5 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm shrink-0">{idx + 1}</div><textarea value={rule} onChange={(e) => handleArrayChange('rules', idx, e.target.value)} rows={2} className="flex-1 bg-transparent p-2 outline-none resize-none"/>{(profile.rules || []).length > 1 && (<button onClick={() => removeArrayItem('rules', idx)} className="mt-1 p-2 text-slate-300 hover:text-red-500"><Trash2 className="text-lg" /></button>)}</div>))}</div>
+                </div>
+              </section>
+
+              {/* [PREMIUM 5] KHÓA BẢO MẬT MÃ PIN */}
+              <section className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800 space-y-4">
+                <h3 className="text-sm font-bold text-slate-700 dark:text-zinc-200 uppercase tracking-wider flex items-center gap-2"><Lock className="text-base text-blue-500" /> Khóa Bảo Mật Ứng Dụng (PIN)</h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400">Bảo vệ thông tin cá nhân, quy tắc sống và ghi chú riêng tư của bạn bằng mật khẩu 4 chữ số.</p>
+                {savedPin ? (
+                  <div className="flex items-center justify-between bg-emerald-50 dark:bg-emerald-950/40 p-3.5 rounded-2xl border border-emerald-200 dark:border-emerald-800">
+                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5"><CheckCircle2 className="text-base" /> Đang bật khóa PIN (••••)</span>
+                    <div className="flex gap-2">
+                      <button onClick={() => setIsLocked(true)} className="text-xs font-bold bg-slate-800 text-white px-3 py-1.5 rounded-xl">Khóa ngay</button>
+                      <button onClick={handleRemovePin} className="text-xs font-bold bg-rose-100 text-rose-600 px-3 py-1.5 rounded-xl">Tắt PIN</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      maxLength={4}
+                      inputMode="numeric"
+                      value={newPinSetup}
+                      onChange={(e) => setNewPinSetup(e.target.value.replace(/\D/g, ''))}
+                      placeholder="Nhập 4 số PIN mới..."
+                      className="flex-1 p-3 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-sm outline-none tracking-widest font-bold"
+                    />
+                    <button onClick={handleSetPin} className="bg-blue-600 text-white px-4 rounded-2xl text-xs font-bold active:scale-95">Bật PIN</button>
+                  </div>
+                )}
+              </section>
+
+              {/* ĐỒNG BỘ GOOGLE SHEET */}
+              <section className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/30 p-5 rounded-3xl border border-emerald-200 dark:border-emerald-900/50 space-y-4 shadow-sm">
+                <h3 className="text-sm font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-2"><Database className="text-base" /> Đồng Bộ Google Sheet</h3>
+                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">Dán link Web App từ Google Apps Script vào ô bên dưới để tự động đồng bộ toàn bộ dữ liệu giữa điện thoại và máy tính.</p>
+                <input type="url" value={scriptUrlInput} onChange={(e) => setScriptUrlInput(e.target.value)} placeholder="https://script.google.com/macros/s/.../exec" className="w-full p-3 rounded-2xl border border-emerald-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs outline-none" />
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                   <button onClick={handleConnectAndSync} className="bg-emerald-600 text-white font-bold py-3 px-3 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
+                      <RefreshCw className="text-base" /> Kết Nối & Tải Về
+                   </button>
+                   <button onClick={handlePushAllToCloud} className="bg-teal-700 text-white font-bold py-3 px-3 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
+                      <Cloud className="text-base" /> Đẩy Dữ Liệu Lên
+                   </button>
+                </div>
+              </section>
+
+              {/* SAO LƯU & KHÔI PHỤC */}
+              <section className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 p-5 rounded-3xl border border-blue-100 dark:border-blue-900/50 space-y-4 shadow-sm">
+                <h3 className="text-sm font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-2"><Cloud className="text-base" /> Sao Lưu Dự Phòng (.JSON)</h3>
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                   <button onClick={handleExportData} className="flex flex-col items-center justify-center gap-2 bg-white dark:bg-zinc-900 p-3 rounded-2xl border border-slate-200 dark:border-zinc-700 shadow-sm active:scale-95">
+                      <div className="bg-blue-100 dark:bg-blue-950 text-blue-600 w-10 h-10 flex items-center justify-center rounded-full"><Download className="text-xl" /></div>
+                      <span className="text-sm font-bold">Tải Bản Sao</span>
+                   </button>
+                   <input type="file" accept=".json" ref={backupInputRef} onChange={handleImportData} className="hidden" />
+                   <button onClick={() => backupInputRef.current?.click()} disabled={isRestoring} className="flex flex-col items-center justify-center gap-2 bg-white dark:bg-zinc-900 p-3 rounded-2xl border border-slate-200 dark:border-zinc-700 shadow-sm active:scale-95 disabled:opacity-50">
+                      <div className="bg-emerald-100 dark:bg-emerald-950 text-emerald-600 w-10 h-10 flex items-center justify-center rounded-full">{isRestoring ? <Loader2 className="text-xl" /> : <Upload className="text-xl" />}</div>
+                      <span className="text-sm font-bold">{isRestoring ? 'Đang tải...' : 'Khôi Phục'}</span>
+                   </button>
+                </div>
+              </section>
+            </main>
+          </div>
+
+          {/* TAB 2: CALENDAR */}
+          <div className={`${activeTab === 'calendar' ? 'block' : 'hidden'} max-w-md mx-auto p-4 space-y-6 pb-10`}>
+            <section className="bg-white dark:bg-zinc-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-zinc-800 overflow-hidden relative calendar-swipe-area" onTouchStart={onTouchStartHandler} onTouchMove={onTouchMoveHandler} onTouchEnd={onTouchEndHandler}>
+              <div className="flex justify-between items-center mb-4 px-2 mt-2">
+                <button onClick={prevMonth} className="p-2.5 bg-slate-50 dark:bg-zinc-800 rounded-xl active:scale-95"><ChevronLeft className="text-lg text-slate-600 dark:text-zinc-300"/></button>
+                <div className="flex flex-col items-center">
+                  <h2 className="font-bold text-lg text-slate-800 dark:text-zinc-100 uppercase">Tháng {currentMonth + 1} / {currentYear}</h2>
+                  <button onClick={goToToday} className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-1 ${ (currentMonth === today.getMonth() && currentYear === today.getFullYear()) ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 opacity-50' : 'bg-slate-800 text-white shadow-sm'}`}>HÔM NAY</button>
+                </div>
+                <button onClick={nextMonth} className="p-2.5 bg-slate-50 dark:bg-zinc-800 rounded-xl active:scale-95"><ChevronRight className="text-lg text-slate-600 dark:text-zinc-300"/></button>
+              </div>
+              <div className="grid grid-cols-7 gap-1 text-center mb-2">{['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((day, i) => (<div key={day} className={`text-xs font-bold py-1 ${i === 6 ? 'text-red-400' : 'text-slate-400'}`}>{day}</div>))}</div>
+              <div className="grid grid-cols-7 gap-1.5">
+                {calendarGrid.map((cell, idx) => {
+                  const isSelected = cell.isCurrentMonth && cell.dateStr === selectedDate;
+                  const isToday = cell.isCurrentMonth && cell.dateStr === formatDateYYYYMMDD(today);
+                  const isSunday = idx % 7 === 6; 
+                  return (
+                    <div key={idx} onClick={() => cell.isCurrentMonth && setSelectedDate(cell.dateStr)} className={`relative aspect-square flex flex-col justify-center items-center rounded-xl cursor-pointer border ${cell.isCurrentMonth ? 'bg-slate-50/50 dark:bg-zinc-800/40 border-transparent' : 'text-slate-300 dark:text-zinc-700 border-transparent opacity-50'} ${isSelected ? '!bg-blue-600 !text-white shadow-md' : ''} ${isToday && !isSelected ? '!border-blue-500 text-blue-600 dark:text-blue-400 font-bold' : ''} ${(cell.isHoliday || isSunday) && cell.isCurrentMonth && !isSelected && !isToday ? 'bg-red-50/40 dark:bg-red-950/30' : ''}`}>
+                      <span className={`text-[15px] ${cell.isCurrentMonth && !isSelected && !isToday ? (cell.isHoliday || isSunday ? 'text-red-500 font-bold' : 'text-slate-700 dark:text-zinc-200') : ''}`}>{cell.day}</span>
+                      {cell.isCurrentMonth && cell.lunarDay && (<span className={`text-[9px] mt-0.5 leading-none ${isSelected ? 'text-blue-200' : (cell.isHoliday ? 'text-red-400' : 'text-slate-400')}`}>{cell.lunarDay === '1' ? `${cell.lunarDay}/${cell.lunarMonth}` : cell.lunarDay}</span>)}
+                      <div className="absolute top-1 right-1 flex gap-0.5">{(cell.personalEvents || []).slice(0,3).map((ev, i) => (<div key={i} className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : getCategoryColor(ev.category, 'bg')}`}></div>))}</div>
+                      {(cell.fixedEvents || []).length > 0 && !cell.isHoliday && (<div className={`absolute top-1 left-1 w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white/70' : 'bg-purple-400'}`}></div>)}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-zinc-800 space-y-4">
+              <h3 className="font-bold text-slate-800 dark:text-zinc-100 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3"><span>Sự kiện ngày <span className="text-blue-600 dark:text-blue-400">{formatDisplayDate(selectedDate)}</span></span></h3>
+              <div className="space-y-3">
+                 {fixedEventsToRender.length === 0 && personalEventsToRender.length === 0 && (
+                   <div className="text-center py-5 text-slate-400 text-sm bg-slate-50 dark:bg-zinc-800/50 rounded-2xl border border-dashed dark:border-zinc-700">Chưa có lịch trình.</div>
+                 )}
+                 {fixedEventsToRender.map((event, idx) => (
+                    <div key={`f-${idx}`} className={`flex items-start gap-3 p-3 rounded-2xl ${event.isHoliday ? 'bg-red-50 dark:bg-red-950/40' : 'bg-purple-50 dark:bg-purple-950/40'}`}>
+                      <div className={`mt-0.5 ${event.isHoliday ? 'text-red-500' : 'text-purple-500'}`}>{event.isCatholic ? <Landmark className="text-lg" /> : <Star className="text-lg" />}</div>
+                      <div className="flex-1"><span className={`text-[10px] font-bold uppercase mb-0.5 block ${event.isHoliday ? 'text-red-500' : 'text-purple-600'}`}>{event.isCatholic ? 'Lịch Công Giáo' : 'Lễ Quốc Gia'}</span><span className="text-slate-800 dark:text-zinc-200 font-medium text-sm">{event.title}</span></div>
+                    </div>
+                 ))}
+                 {personalEventsToRender.map(event => (
+                     <div key={event.id} className={`flex items-center justify-between p-3 rounded-2xl border ${getCategoryColor(event.category, 'light')} ${getCategoryColor(event.category, 'border')}`}>
+                       <div className="flex items-center gap-3">
+                         <div className={`bg-white dark:bg-zinc-800 font-bold text-sm px-2 py-1 rounded-lg ${getCategoryColor(event.category, 'text')}`}>{event.time}</div>
+                         <span className="text-slate-700 dark:text-zinc-200 font-medium text-sm flex items-center gap-1.5">{event.title}{event.isRecurring && <Repeat className="text-xs text-indigo-400" />}</span>
+                       </div>
+                       <button onClick={() => handleDeleteEvent(selectedDate, event.id)} className="text-slate-400 hover:text-red-500 p-2 bg-white/50 dark:bg-zinc-800 rounded-xl"><Trash2 className="text-base" /></button>
+                     </div>
+                 ))}
+              </div>
+
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-zinc-800 space-y-3">
+                <div className="flex items-center justify-between px-1">
+                   <div className="flex gap-1.5">
+                     <button onClick={()=>setNewEventCategory('personal')} className={`px-2 py-1 rounded-lg text-[10px] ${newEventCategory==='personal' ? 'bg-blue-500 text-white font-bold' : 'bg-slate-100 dark:bg-zinc-800'}`}>Cá nhân</button>
+                     <button onClick={()=>setNewEventCategory('work')} className={`px-2 py-1 rounded-lg text-[10px] ${newEventCategory==='work' ? 'bg-emerald-500 text-white font-bold' : 'bg-slate-100 dark:bg-zinc-800'}`}>Công việc</button>
+                     <button onClick={()=>setNewEventCategory('important')} className={`px-2 py-1 rounded-lg text-[10px] ${newEventCategory==='important' ? 'bg-red-500 text-white font-bold' : 'bg-slate-100 dark:bg-zinc-800'}`}>Quan trọng</button>
+                   </div>
+                   <select value={newEventRecurrence} onChange={(e) => setNewEventRecurrence(e.target.value)} className={`text-[10px] font-bold px-2 py-1.5 rounded-lg outline-none ${newEventRecurrence !== 'none' ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500'}`}>
+                     <option value="none">Không lặp</option><option value="weekly">Hàng tuần</option><option value="monthly">Hàng tháng</option><option value="yearly">Hàng năm</option>
+                   </select>
+                </div>
+                <div className="flex gap-2">
+                  <input type="time" value={newEventTime} onChange={(e) => setNewEventTime(e.target.value)} className="w-24 p-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-sm" />
+                  <input type="text" value={newEventTitle} onChange={(e) => setNewEventTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleAddEvent()} placeholder="Thêm sự kiện..." className="flex-1 p-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-sm outline-none" />
+                  <button onClick={handleAddEvent} disabled={!newEventTitle.trim()} className={`text-white p-3 rounded-xl disabled:opacity-50 ${getCategoryColor(newEventCategory, 'bg')}`}><Plus className="text-lg" /></button>
+                </div>
+              </div>
+            </section>
+
+            <section className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-zinc-900 dark:to-zinc-900/70 rounded-3xl p-5 border border-slate-200 dark:border-zinc-800">
+              <h3 className="font-bold text-slate-800 dark:text-zinc-100 mb-4 flex items-center gap-2"><CalendarIcon className="text-lg" /> Lịch trình Tháng {currentMonth + 1}</h3>
+              <div className="space-y-3 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-0.5 before:bg-slate-200 dark:before:bg-zinc-800">
+                {currentMonthEvents.map((ev) => {
+                    const isEvToday = ev.dateStr === formatDateYYYYMMDD(today);
+                    const evDay = ev.dateStr ? parseInt(ev.dateStr.split('-')[2], 10) : '';
+                    return (
+                    <div key={ev.id} className="relative flex items-center justify-between">
+                      <div className={`flex items-center justify-center w-10 h-10 rounded-full border-4 border-slate-50 dark:border-zinc-900 z-10 text-xs font-bold ${isEvToday ? 'bg-blue-600 text-white shadow-md shadow-blue-500/50 ring-2 ring-blue-200' : ev.isFixed ? (ev.isCatholic ? 'bg-purple-500 text-white' : 'bg-red-500 text-white') : getCategoryColor(ev.category, 'bg') + ' text-white'}`}>
+                        {evDay}
+                      </div>
+                      <div className={`w-[calc(100%-3.5rem)] p-3 rounded-2xl shadow-sm border flex flex-col gap-1 ${isEvToday ? 'bg-blue-50/70 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800' : ev.isFixed ? 'bg-white dark:bg-zinc-800 border-slate-100 dark:border-zinc-700' : getCategoryColor(ev.category, 'light') + ' ' + getCategoryColor(ev.category, 'border')}`}>
+                         <span className={`text-[10px] font-bold uppercase flex items-center gap-1 ${isEvToday ? 'text-blue-600 dark:text-blue-400' : ev.isFixed ? (ev.isCatholic ? 'text-purple-500' : 'text-red-500') : getCategoryColor(ev.category, 'text')}`}>
+                           {ev.isFixed ? <Pin className="text-xs"/> : <Clock className="text-xs"/>} {ev.time}
+                           {isEvToday && <span className="ml-1 bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 px-1.5 py-0.5 rounded text-[8px]">Hôm nay</span>}
+                         </span>
+                         <span className="text-sm font-medium text-slate-700 dark:text-zinc-200">{ev.title} {ev.isRecurring && <Repeat className="text-xs text-indigo-400 inline ml-1" />}</span>
+                      </div>
+                    </div>
+                    );
+                })}
+              </div>
+            </section>
+          </div>
+
+          {/* TAB 3: HABITS */}
+          <div className={`${activeTab === 'habits' ? 'block' : 'hidden'} max-w-md mx-auto p-4 space-y-6 pb-20`}>
+            <div className="flex justify-between items-center bg-white dark:bg-zinc-900 p-3 rounded-2xl shadow-sm border border-slate-100 dark:border-zinc-800">
+              <button onClick={() => { if (habitMonth === 0) { setHabitMonth(11); setHabitYear(p => p - 1); } else setHabitMonth(p => p - 1); }} className="p-2.5 bg-slate-50 dark:bg-zinc-800 rounded-xl"><ChevronLeft className="text-lg text-slate-600 dark:text-zinc-300"/></button>
+              <h2 className="font-bold text-lg text-slate-800 dark:text-zinc-100 uppercase">Tháng {habitMonth + 1} / {habitYear}</h2>
+              <button onClick={() => { if (habitMonth === 11) { setHabitMonth(0); setHabitYear(p => p + 1); } else setHabitMonth(p => p + 1); }} className="p-2.5 bg-slate-50 dark:bg-zinc-800 rounded-xl"><ChevronRight className="text-lg text-slate-600 dark:text-zinc-300"/></button>
+            </div>
+
+            <div className="space-y-4">
+              {(habits || []).length === 0 ? (
+                 <div className="text-center py-10 text-slate-400 text-sm bg-white dark:bg-zinc-900 rounded-3xl border border-dashed dark:border-zinc-800"><Activity className="text-4xl mx-auto mb-3 text-slate-300 block" />Chưa có thói quen.</div>
+              ) : (
+                (habits || []).map((habit) => {
+                  const monthKey = `${habitYear}-${('0'+(habitMonth+1)).slice(-2)}`;
+                  const completedDays = habitRecords[monthKey]?.[habit.id] || [];
+                  const safeTarget = habit.target || 21;
+                  const rawProgress = Math.round((completedDays.length / safeTarget) * 100) || 0;
+                  const progress = Math.min(100, rawProgress);
+                  const isOverachieved = rawProgress > 100;
+                  const totalDays = new Date(habitYear, habitMonth + 1, 0).getDate();
+                  const daysArray = Array.from({length: totalDays}, (_, i) => i + 1);
+                  const streak = calculateStreak(habitRecords, habit.id);
+
+                  return (
+                    <div key={habit.id} className="bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-zinc-800 overflow-hidden">
+                      {editingHabit?.id === habit.id ? (
+                        <div className="bg-blue-50 dark:bg-blue-950/40 p-4 rounded-2xl mb-4 border border-blue-100 dark:border-blue-900 space-y-3">
+                          <input type="text" value={editingHabit.name} onChange={e=>setEditingHabit({...editingHabit, name: e.target.value})} className="w-full p-2.5 rounded-xl border border-blue-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 outline-none text-sm"/>
+                          <div className="flex items-center gap-3 bg-white dark:bg-zinc-800 p-2 rounded-xl">
+                            <span className="text-sm font-semibold pl-2">Mục tiêu:</span>
+                            <input type="number" min="1" max="31" value={editingHabit.target} onChange={e=>setEditingHabit({...editingHabit, target: parseInt(e.target.value) || 1})} className="w-16 p-1.5 text-center font-bold text-blue-600 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent outline-none"/>
+                            <span className="text-sm text-slate-500">ngày</span>
+                          </div>
+                          <div className="flex justify-end gap-2 mt-2">
+                            <button onClick={()=>setEditingHabit(null)} className="p-2.5 bg-white dark:bg-zinc-800 text-slate-500 rounded-xl shadow-sm"><X className="text-base"/></button>
+                            <button onClick={handleUpdateHabit} className="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-xl text-sm shadow-md">Lưu</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <h3 className="font-bold text-slate-800 dark:text-zinc-100 text-lg flex items-center gap-2">
+                              {habit.name} 
+                              {progress >= 100 && <CheckCircle2 className={`text-base ${isOverachieved ? 'text-amber-500' : 'text-emerald-500'}`} />}
+                              {streak > 0 && <span className="text-xs font-bold bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 px-2 py-0.5 rounded-full flex items-center gap-0.5"><Flame className="text-xs" />{streak}N</span>}
+                            </h3>
+                            <p className="text-xs font-medium text-slate-500 dark:text-zinc-400 mt-1">Mục tiêu: {safeTarget} ngày</p>
+                          </div>
+                          <div className="flex gap-1">
+                            <button onClick={() => setEditingHabit(habit)} className="text-blue-400 hover:text-blue-600 p-1.5"><Edit2 className="text-base"/></button>
+                            <button onClick={() => handleDeleteHabit(habit.id)} className="text-slate-300 dark:text-zinc-600 hover:text-red-500 p-1.5"><Trash2 className="text-base" /></button>
+                          </div>
+                        </div>
+                      )}
+                      <div className="mb-4">
+                        <div className="flex justify-between text-xs font-bold mb-1"><span className={isOverachieved ? "text-amber-600" : "text-emerald-600"}>{completedDays.length}/{safeTarget} ngày</span><span className={isOverachieved ? "text-amber-500" : "text-slate-400"}>{rawProgress}%</span></div>
+                        <div className="h-2 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden"><div className={`h-full transition-all duration-500 ${isOverachieved ? 'bg-gradient-to-r from-amber-400 to-orange-500' : progress >= 100 ? 'bg-emerald-500' : 'bg-blue-500'}`} style={{ width: `${progress}%` }}></div></div>
+                      </div>
+                      <div className="flex gap-2 overflow-x-auto pb-2 pt-1 snap-x scrollbar-hide">
+                        {daysArray.map(day => {
+                          const isCompleted = completedDays.includes(day);
+                          const isToday = new Date(habitYear, habitMonth, day).toDateString() === today.toDateString();
+                          return (
+                            <button key={day} onClick={() => handleToggleHabitDay(habit.id, day)} className={`${isToday ? 'today-day-cell' : ''} snap-center shrink-0 w-11 h-14 rounded-2xl flex flex-col items-center justify-center gap-1 font-bold transition-all border-2 ${isCompleted ? 'bg-blue-500 border-blue-500 text-white' : 'bg-slate-50 dark:bg-zinc-800 border-slate-100 dark:border-zinc-700 text-slate-400'} ${isToday && !isCompleted ? 'border-blue-400 text-blue-500' : ''}`}>
+                              <span className="text-xs opacity-70">N{day}</span>
+                              {isCompleted ? <Check className="text-base" /> : <div className="w-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-zinc-600"></div>}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 p-5 rounded-3xl border border-blue-100 dark:border-blue-900/50 mt-6">
+              <h3 className="text-sm font-bold text-indigo-800 dark:text-indigo-400 uppercase tracking-wider mb-3 flex items-center gap-2"><Plus className="text-base" /> Thêm thói quen mới</h3>
+              <div className="space-y-3">
+                <input type="text" value={newHabitName} onChange={(e) => setNewHabitName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleAddHabit()} placeholder="Tên thói quen..." className="w-full p-3.5 rounded-2xl border border-white dark:border-zinc-700 bg-white/80 dark:bg-zinc-900 outline-none" />
+                <div className="flex items-center gap-3 bg-white/80 dark:bg-zinc-900 p-3.5 rounded-2xl border border-white dark:border-zinc-700">
+                  <span className="text-sm font-semibold">Mục tiêu:</span>
+                  <input type="range" min="1" max={new Date(habitYear, habitMonth + 1, 0).getDate() || 30} value={newHabitTarget} onChange={(e) => setNewHabitTarget(parseInt(e.target.value))} className="flex-1" />
+                  <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400 w-12 text-right">{newHabitTarget}N</span>
+                </div>
+                <button onClick={handleAddHabit} disabled={!newHabitName.trim()} className="w-full bg-indigo-600 text-white font-bold p-3.5 rounded-2xl flex justify-center items-center disabled:opacity-50">Tạo</button>
+              </div>
+            </div>
+          </div>
+
+          {/* TAB 4: WISHLIST */}
+          <div className={`${activeTab === 'wishlist' ? 'block' : 'hidden'} max-w-md mx-auto p-4 pb-20`}>
+            <div className="flex gap-2 mb-5 bg-white dark:bg-zinc-900 p-1.5 rounded-2xl border border-slate-100 dark:border-zinc-800 shadow-sm">
+              <button onClick={() => setWishlistFilter('all')} className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${wishlistFilter === 'all' ? 'bg-slate-800 dark:bg-zinc-700 text-white shadow-sm' : 'text-slate-500'}`}>Tất cả</button>
+              <button onClick={() => setWishlistFilter('pending')} className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${wishlistFilter === 'pending' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500'}`}>Chưa xong</button>
+              <button onClick={() => setWishlistFilter('done')} className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${wishlistFilter === 'done' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500'}`}>Hoàn thành</button>
+            </div>
+            {renderWishlistSection("Phim Muốn Xem", <Film className="text-xl" />, 'movies', { text: 'text-rose-500', bg: 'bg-rose-500', ring: 'focus:ring-rose-200' })}
+            {renderWishlistSection("Sách Muốn Đọc", <Book className="text-xl" />, 'books', { text: 'text-amber-500', bg: 'bg-amber-500', ring: 'focus:ring-amber-200' })}
+            {renderWishlistSection("Nơi Muốn Đi", <MapPin className="text-xl" />, 'places', { text: 'text-teal-500', bg: 'bg-teal-500', ring: 'focus:ring-teal-200' })}
+          </div>
+
+          {/* TAB 5: LIFEWEEKS */}
+          <div className={`${activeTab === 'lifeweeks' ? 'block' : 'hidden'} max-w-md mx-auto p-4 space-y-6 pb-20`}>
+            <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-6 rounded-3xl text-center shadow-lg relative overflow-hidden border border-slate-700">
+               <Hourglass className="text-9xl text-white/5 absolute -right-6 -bottom-6 rotate-12" />
+               <h2 className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-3">Góc Nhìn Cuộc Đời</h2>
+               <p className="text-white text-lg font-bold leading-relaxed relative z-10 italic">"{motivationalQuote}"</p>
+            </div>
+            <div className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800">
+               <div className="flex items-center justify-between">
+                 <label className="text-sm font-semibold flex items-center gap-2"><Target className="text-xl text-blue-500" /> Tuổi đạt ước mơ:</label>
+                 <div className="flex items-center gap-2">
+                   <input type="number" name="targetAge" value={profile.targetAge === '' ? '' : (profile.targetAge || 0)} onChange={handleProfileChange} className="w-20 p-2 text-center rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 font-bold text-blue-600 outline-none"/>
+                   <span className="text-sm font-semibold text-slate-500">Tuổi</span>
+                 </div>
+               </div>
+            </div>
+            {lifeWeeksData && lifeWeeksData.totalWeeks > 0 && (
+              <div className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800">
+                <div className="flex justify-between items-end mb-4">
+                   <div><h3 className="font-bold flex items-center gap-2"><CalendarDays className="text-xl text-indigo-500" /> Bảng Tuần Cuộc Đời</h3><p className="text-xs text-slate-400 mt-1">Mỗi ô vuông = 1 Tuần</p></div>
+                </div>
+                <div className="w-full overflow-hidden bg-slate-50 dark:bg-zinc-950 p-3 rounded-2xl border border-slate-100 dark:border-zinc-800">
+                   <div className="grid gap-[2px] w-full" style={{ gridTemplateColumns: 'repeat(52, minmax(0, 1fr))' }}>
+                      {Array.from({ length: lifeWeeksData.totalWeeks }).map((_, index) => {
+                         const isLived = index < lifeWeeksData.actualLived;
+                         return (<div key={index} className={`aspect-square rounded-[1px] ${isLived ? 'opacity-80' : 'bg-white dark:bg-zinc-800 border-[0.5px] border-slate-200 dark:border-zinc-700'}`} style={isLived ? { background: 'repeating-linear-gradient(45deg, #64748b, #64748b 1px, #94a3b8 1px, #94a3b8 2px)' } : {}} />);
+                      })}
+                   </div>
+                </div>
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                   <div className="bg-slate-100 dark:bg-zinc-800 p-4 rounded-2xl text-center"><div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Đã trải qua</div><div className="text-2xl font-black">{new Intl.NumberFormat('vi-VN').format(lifeWeeksData.actualLived)}</div><div className="text-xs text-slate-400 mt-1 font-medium">tuần</div></div>
+                   <div className="bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900 p-4 rounded-2xl text-center"><div className="text-xs font-bold text-blue-500 uppercase tracking-wider mb-1">Thời gian còn lại</div><div className="text-2xl font-black text-blue-600 dark:text-blue-400">{new Intl.NumberFormat('vi-VN').format(lifeWeeksData.remaining)}</div><div className="text-xs text-blue-400 mt-1 font-medium">tuần</div></div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* TAB 6: QUOTES */}
+          <div className={`${activeTab === 'quotes' ? 'block' : 'hidden'} max-w-md mx-auto p-4 space-y-6 pb-20`}>
+            <div className="bg-gradient-to-br from-indigo-900 to-purple-800 p-6 rounded-3xl text-center shadow-lg relative overflow-hidden">
+              <Quote className="text-9xl text-white/5 absolute -left-6 -top-6 rotate-12" />
+              <h2 className="text-slate-300 text-xs font-bold uppercase tracking-widest mb-2 relative z-10">Góc Cảm Hứng</h2>
+              <p className="text-white text-lg font-bold leading-relaxed relative z-10">Những câu nói tâm đắc nhất của bạn</p>
+            </div>
+            <div className="flex gap-2">
+              <textarea value={newQuoteText} onChange={e=>setNewQuoteText(e.target.value)} rows={2} placeholder="Nhập câu nói yêu thích..." className="flex-1 p-3.5 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 outline-none resize-none text-sm shadow-sm"/>
+              <button onClick={handleAddQuote} disabled={!newQuoteText.trim()} className="bg-indigo-600 text-white p-3.5 rounded-2xl disabled:opacity-50 active:scale-95 shadow-md"><Plus className="text-xl"/></button>
+            </div>
+            <div className="space-y-4">
+              {(quotes || []).map(q => (
+                <div key={q.id} className="bg-white dark:bg-zinc-900 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800 relative group">
+                    {editingQuote?.id === q.id ? (
+                        <div className="space-y-3">
+                            <textarea value={editingQuote.text} onChange={e=>setEditingQuote({...editingQuote, text: e.target.value})} rows={3} className="w-full p-3 rounded-xl border border-indigo-200 dark:border-zinc-700 bg-indigo-50/50 dark:bg-zinc-800 outline-none text-sm" />
+                            <div className="flex justify-end gap-2">
+                                <button onClick={()=>setEditingQuote(null)} className="p-2.5 bg-slate-100 dark:bg-zinc-800 text-slate-500 rounded-xl"><X className="text-base"/></button>
+                                <button onClick={handleUpdateQuote} className="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-md">Lưu</button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div>
+                            <Quote className="text-xl text-indigo-200 dark:text-indigo-900 absolute top-4 left-4" />
+                            <p className="text-slate-700 dark:text-zinc-200 italic font-medium leading-relaxed mb-2 pl-6">"{q.text}"</p>
+                            <div className="flex justify-end gap-2 border-t border-slate-50 dark:border-zinc-800 pt-2 mt-2">
+                                <button onClick={()=>setEditingQuote(q)} className="text-indigo-400 hover:text-indigo-600 p-1.5"><Edit2 className="text-base"/></button>
+                                <button onClick={()=>handleDeleteQuote(q.id)} className="text-slate-300 dark:text-zinc-600 hover:text-red-500 p-1.5"><Trash2 className="text-base"/></button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* TAB 7: SKILLS */}
+          <div className={`${activeTab === 'skills' ? 'block' : 'hidden'} max-w-md mx-auto p-4 space-y-6 pb-20`}>
+            <div className="flex justify-between items-center bg-white dark:bg-zinc-900 p-3 rounded-2xl shadow-sm border border-slate-100 dark:border-zinc-800">
+              <button onClick={() => { if (skillMonth === 0) { setSkillMonth(11); setSkillYear(p => p - 1); } else setSkillMonth(p => p - 1); }} className="p-2.5 bg-slate-50 dark:bg-zinc-800 rounded-xl"><ChevronLeft className="text-lg text-slate-600 dark:text-zinc-300"/></button>
+              <h2 className="font-bold text-lg text-slate-800 dark:text-zinc-100 uppercase flex items-center gap-2">Tháng {skillMonth + 1} / {skillYear}</h2>
+              <button onClick={() => { if (skillMonth === 11) { setSkillMonth(0); setSkillYear(p => p + 1); } else setSkillMonth(p => p + 1); }} className="p-2.5 bg-slate-50 dark:bg-zinc-800 rounded-xl"><ChevronRight className="text-lg text-slate-600 dark:text-zinc-300"/></button>
+            </div>
+            <div className="space-y-4">
+              {(skills || []).map((skill) => {
+                const monthKey = `${skillYear}-${('0'+(skillMonth+1)).slice(-2)}`;
+                const completedDays = skillRecords[monthKey]?.[skill.id] || [];
+                const safeTarget = skill.target || 15;
+                const rawProgress = Math.round((completedDays.length / safeTarget) * 100) || 0;
+                const progress = Math.min(100, rawProgress);
+                const isOverachieved = rawProgress > 100;
+                const totalDays = new Date(skillYear, skillMonth + 1, 0).getDate();
+                const daysArray = Array.from({length: totalDays}, (_, i) => i + 1);
+                const streak = calculateStreak(skillRecords, skill.id);
+
+                return (
+                  <div key={skill.id} className="bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-zinc-800 overflow-hidden">
+                    {editingSkill?.id === skill.id ? (
+                       <div className="bg-fuchsia-50 dark:bg-fuchsia-950/40 p-4 rounded-2xl mb-4 border border-fuchsia-100 dark:border-fuchsia-900 space-y-3">
+                         <input type="text" value={editingSkill.name} onChange={e=>setEditingSkill({...editingSkill, name: e.target.value})} className="w-full p-2.5 rounded-xl border border-fuchsia-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 outline-none text-sm"/>
+                         <div className="flex items-center gap-3 bg-white dark:bg-zinc-800 p-2 rounded-xl">
+                           <span className="text-sm font-semibold pl-2">Mục tiêu:</span>
+                           <input type="number" value={editingSkill.target} onChange={e=>setEditingSkill({...editingSkill, target: parseInt(e.target.value) || 1})} className="w-16 p-1.5 text-center font-bold text-fuchsia-600 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent outline-none"/>
+                           <span className="text-sm text-slate-500">ngày</span>
+                         </div>
+                         <div className="flex justify-end gap-2 mt-2">
+                           <button onClick={()=>setEditingSkill(null)} className="p-2.5 bg-white dark:bg-zinc-800 text-slate-500 rounded-xl shadow-sm"><X className="text-base"/></button>
+                           <button onClick={handleUpdateSkill} className="px-5 py-2.5 bg-fuchsia-600 text-white font-bold rounded-xl text-sm shadow-md">Lưu</button>
+                         </div>
+                      </div>
+                    ) : (
+                      <div className="flex justify-between items-start mb-3">
+                        <div>
+                          <h3 className="font-bold text-slate-800 dark:text-zinc-100 text-lg flex items-center gap-2">
+                            {skill.name} 
+                            {progress >= 100 && <CheckCircle2 className={`text-base ${isOverachieved ? 'text-amber-500' : 'text-fuchsia-500'}`} />}
+                            {streak > 0 && <span className="text-xs font-bold bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 px-2 py-0.5 rounded-full flex items-center gap-0.5"><Flame className="text-xs" />{streak}N</span>}
+                          </h3>
+                          <p className="text-xs font-medium text-slate-500 dark:text-zinc-400 mt-1">Mục tiêu duy trì: {safeTarget} ngày</p>
+                        </div>
+                        <div className="flex gap-1 items-center">
+                          <button onClick={() => { setPomoSkill(skill); setPomoSeconds(25 * 60); setPomoRunning(true); }} className="bg-fuchsia-100 dark:bg-fuchsia-950 text-fuchsia-600 dark:text-fuchsia-400 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 mr-1 active:scale-95"><Timer className="text-sm" /> 25p</button>
+                          <button onClick={() => setEditingSkill(skill)} className="text-fuchsia-400 hover:text-fuchsia-600 p-1.5"><Edit2 className="text-base"/></button>
+                          <button onClick={() => handleDeleteSkill(skill.id)} className="text-slate-300 dark:text-zinc-600 hover:text-red-500 p-1.5"><Trash2 className="text-base"/></button>
+                        </div>
+                      </div>
+                    )}
+                    <div className="mb-4">
+                      <div className="flex justify-between text-xs font-bold mb-1"><span className={isOverachieved ? "text-amber-600" : "text-fuchsia-600"}>{completedDays.length}/{safeTarget} ngày</span><span className={isOverachieved ? "text-amber-500" : "text-slate-400"}>{rawProgress}%</span></div>
+                      <div className="h-2 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden"><div className={`h-full transition-all duration-500 ${isOverachieved ? 'bg-gradient-to-r from-amber-400 to-orange-500' : progress >= 100 ? 'bg-fuchsia-500' : 'bg-fuchsia-400'}`} style={{ width: `${progress}%` }}></div></div>
+                    </div>
+                    <div className="flex gap-2 overflow-x-auto pb-2 pt-1 snap-x scrollbar-hide">
+                      {daysArray.map(day => {
+                        const isCompleted = completedDays.includes(day);
+                        const isToday = new Date(skillYear, skillMonth, day).toDateString() === today.toDateString();
+                        return (
+                          <button key={day} onClick={() => handleToggleSkillDay(skill.id, day)} className={`${isToday ? 'today-day-cell' : ''} snap-center shrink-0 w-11 h-14 rounded-2xl flex flex-col items-center justify-center gap-1 font-bold transition-all border-2 ${isCompleted ? 'bg-fuchsia-500 border-fuchsia-500 text-white shadow-md shadow-fuchsia-500/30' : 'bg-slate-50 dark:bg-zinc-800 border-slate-100 dark:border-zinc-700 text-slate-400'} ${isToday && !isCompleted ? 'border-fuchsia-400 text-fuchsia-500' : ''}`}>
+                            <span className="text-xs opacity-70">N{day}</span>
+                            {isCompleted ? <Check className="text-base" /> : <div className="w-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-zinc-600"></div>}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <div className="bg-gradient-to-br from-fuchsia-50 to-pink-50 dark:from-fuchsia-950/30 dark:to-pink-950/30 p-5 rounded-3xl border border-fuchsia-100 dark:border-fuchsia-900/50 mt-6">
+              <h3 className="text-sm font-bold text-fuchsia-800 dark:text-fuchsia-400 uppercase tracking-wider mb-3 flex items-center gap-2"><Plus className="text-base" /> Thêm kỹ năng mới</h3>
+              <div className="space-y-3">
+                <input type="text" value={newSkillName} onChange={(e) => setNewSkillName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleAddSkill()} placeholder="VD: Lập trình, Đánh đàn..." className="w-full p-3.5 rounded-2xl border border-white dark:border-zinc-700 bg-white/80 dark:bg-zinc-900 outline-none" />
+                <div className="flex items-center gap-3 bg-white/80 dark:bg-zinc-900 p-3.5 rounded-2xl border border-white dark:border-zinc-700">
+                  <span className="text-sm font-semibold">Mục tiêu:</span>
+                  <input type="range" min="1" max={new Date(skillYear, skillMonth + 1, 0).getDate() || 30} value={newSkillTarget} onChange={(e) => setNewSkillTarget(parseInt(e.target.value))} className="flex-1 accent-fuchsia-500" />
+                  <span className="text-sm font-bold text-fuchsia-600 dark:text-fuchsia-400 w-12 text-right">{newSkillTarget}N</span>
+                </div>
+                <button onClick={handleAddSkill} disabled={!newSkillName.trim()} className="w-full bg-fuchsia-600 active:scale-95 text-white font-bold p-3.5 rounded-2xl flex justify-center items-center shadow-md shadow-fuchsia-500/20 transition-all disabled:opacity-50">Tạo Kỹ Năng Mới</button>
+              </div>
+            </div>
+          </div>
+
+          {/* QUICK NOTES BUTTON */}
+          <div className={`fixed bottom-24 right-4 z-50 transition-all duration-300 ${(isProfileDirty || profileSaveStatus || isMoreMenuOpen) ? 'scale-0 opacity-0 pointer-events-none' : 'scale-100 opacity-100'}`}>
+             <button onClick={() => setIsQuickNoteOpen(true)} className="w-14 h-14 bg-amber-400 text-white rounded-full shadow-[0_4px_20px_-4px_rgba(251,191,36,0.8)] flex items-center justify-center hover:scale-105 active:scale-95 transition-all border border-amber-300">
+                <Zap className="text-2xl" />
+             </button>
+          </div>
+
+          {/* [PREMIUM 1] POMODORO FOCUS MODAL */}
+          {pomoSkill && (
+            <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-[70] flex items-center justify-center p-5">
+              <div className="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border border-slate-100 dark:border-zinc-800">
+                <div className="text-xs font-bold text-fuchsia-600 dark:text-fuchsia-400 uppercase tracking-widest mb-1">Chế Độ Tập Trung Sâu</div>
+                <h3 className="text-lg font-bold mb-6">{pomoSkill.name}</h3>
+                <div className="w-44 h-44 mx-auto rounded-full border-8 border-fuchsia-100 dark:border-fuchsia-950 flex flex-col items-center justify-center mb-6 shadow-inner">
+                  <span className="text-4xl font-black tracking-wider text-fuchsia-600 dark:text-fuchsia-400">
+                    {String(Math.floor(pomoSeconds / 60)).padStart(2, '0')}:{String(pomoSeconds % 60).padStart(2, '0')}
+                  </span>
+                  <span className="text-[10px] text-slate-400 mt-1 font-semibold uppercase">Pomodoro 25m</span>
+                </div>
+                <div className="flex justify-center gap-3">
+                  <button onClick={() => setPomoRunning(p => !p)} className="flex-1 py-3.5 rounded-2xl bg-fuchsia-600 text-white font-bold flex items-center justify-center gap-2 active:scale-95 shadow-md">
+                    {pomoRunning ? <><Pause className="text-lg" /> Tạm dừng</> : <><Play className="text-lg" /> Tiếp tục</>}
+                  </button>
+                  <button onClick={() => { setPomoRunning(false); setPomoSkill(null); }} className="px-5 py-3.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 font-bold active:scale-95">Thoát</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* QUICK NOTES MODAL + CHUYỂN ĐỔI 1 CHẠM */}
+          <div className={`fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[60] transition-opacity duration-300 ${isQuickNoteOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} onClick={() => setIsQuickNoteOpen(false)}>
+             <div className={`absolute bottom-0 left-0 right-0 bg-white dark:bg-zinc-900 rounded-t-3xl shadow-2xl transition-transform duration-300 transform max-h-[85vh] flex flex-col ${isQuickNoteOpen ? 'translate-y-0' : 'translate-y-full'}`} onClick={e => e.stopPropagation()}>
+                <div className="flex justify-between items-center p-5 border-b border-slate-100 dark:border-zinc-800 shrink-0">
+                   <div>
+                      <h3 className="font-bold flex items-center gap-2"><Zap className="text-lg text-amber-500"/> Ý Tưởng Nhanh</h3>
+                      <p className="text-[11px] text-slate-400 mt-0.5">Ghi chú ngay hoặc biến thành Lịch / Mục tiêu chỉ với 1 chạm!</p>
+                   </div>
+                   <button onClick={() => setIsQuickNoteOpen(false)} className="w-9 h-9 flex items-center justify-center bg-slate-100 dark:bg-zinc-800 text-slate-500 rounded-full"><X className="text-base"/></button>
+                </div>
+                <div className="p-5 flex-1 overflow-y-auto bg-slate-50 dark:bg-zinc-950">
+                   <div className="space-y-3">
+                      {(quickNotes || []).length === 0 ? (
+                         <div className="text-center py-10 flex flex-col items-center">
+                            <Zap className="text-5xl text-slate-200 dark:text-zinc-800 mb-2" />
+                            <span className="text-sm text-slate-400 font-medium">Bạn chưa có ý tưởng nào.<br/>Nhập vào bên dưới nhé!</span>
+                         </div>
+                      ) : (
+                         (quickNotes || []).map(note => (
+                            <div key={note.id} className="bg-white dark:bg-zinc-900 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-zinc-800 flex flex-col gap-2 relative">
+                               <p className="text-sm text-slate-700 dark:text-zinc-200 whitespace-pre-wrap pr-14 leading-relaxed">{note.text}</p>
+                               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-50 dark:border-zinc-800">
+                                 <span className="text-[10px] text-slate-400 font-medium">{new Date(note.createdAt).toLocaleString('vi-VN')}</span>
+                                 <div className="flex gap-1.5">
+                                   <button onClick={() => handleConvertNoteToEvent(note)} className="text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 px-2 py-1 rounded-lg flex items-center gap-1 active:scale-95"><CalendarIcon className="text-xs"/> Lịch hôm nay</button>
+                                   <button onClick={() => handleConvertNoteToWishlist(note)} className="text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 px-2 py-1 rounded-lg flex items-center gap-1 active:scale-95"><ListTodo className="text-xs"/> Mục tiêu</button>
+                                 </div>
+                               </div>
+                               <div className="absolute top-2 right-2 flex gap-1">
+                                 <button onClick={() => handleCopyQuickNote(note.text)} className="p-1.5 text-slate-400 hover:text-blue-500 rounded-lg" title="Sao chép"><Copy className="text-base"/></button>
+                                 <button onClick={() => handleDeleteQuickNote(note.id)} className="p-1.5 text-slate-300 dark:text-zinc-600 hover:text-red-500 rounded-lg" title="Xóa"><Trash2 className="text-base"/></button>
+                               </div>
+                            </div>
+                         ))
+                      )}
+                   </div>
+                </div>
+                <div className="p-4 bg-white dark:bg-zinc-900 border-t border-slate-100 dark:border-zinc-800 shrink-0 pb-safe">
+                   <div className="flex gap-2 items-end">
+                      <textarea value={newQuickNoteText} onChange={e => setNewQuickNoteText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleAddQuickNote(); } }} rows={2} placeholder="VD: Cần mua sữa, ý tưởng content..." className="flex-1 p-3.5 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 outline-none resize-none text-sm" />
+                      <button onClick={handleAddQuickNote} disabled={!newQuickNoteText.trim() || isSavingQuickNote} className="shrink-0 bg-amber-500 text-white w-12 h-12 rounded-full flex items-center justify-center disabled:opacity-50 active:scale-95 shadow-md mb-0.5"><Send className="text-lg" /></button>
+                   </div>
+                </div>
+             </div>
+          </div>
+
+          {/* [UI UPGRADE 3] MENU MỞ RỘNG (GRID DRAWER) */}
+          <div className={`fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[55] transition-opacity duration-200 ${isMoreMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} onClick={() => setIsMoreMenuOpen(false)}>
+            <div className={`absolute bottom-0 left-0 right-0 bg-white dark:bg-zinc-900 rounded-t-3xl p-5 pb-safe shadow-2xl transition-transform duration-300 ${isMoreMenuOpen ? 'translate-y-0' : 'translate-y-full'}`} onClick={e => e.stopPropagation()}>
+              <div className="flex justify-between items-center mb-4">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Tiện Ích Mở Rộng</span>
+                <button onClick={() => setIsMoreMenuOpen(false)} className="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-500"><X className="text-sm" /></button>
+              </div>
+              <div className="grid grid-cols-2 gap-3 mb-2">
+                <button onClick={() => { setActiveTab('skills'); setIsMoreMenuOpen(false); }} className={`p-4 rounded-2xl border flex items-center gap-3 text-left transition-all active:scale-95 ${activeTab === 'skills' ? 'bg-fuchsia-50 dark:bg-fuchsia-950/50 border-fuchsia-300 dark:border-fuchsia-800' : 'bg-slate-50 dark:bg-zinc-800 border-slate-100 dark:border-zinc-700'}`}>
+                  <div className="w-10 h-10 rounded-xl bg-fuchsia-500 text-white flex items-center justify-center shrink-0"><Lightbulb className="text-xl" /></div>
+                  <div><div className="font-bold text-sm text-slate-800 dark:text-zinc-100">Kỹ Năng</div><div className="text-[10px] text-slate-400">Rèn luyện & Pomodoro</div></div>
+                </button>
+                <button onClick={() => { setActiveTab('quotes'); setIsMoreMenuOpen(false); }} className={`p-4 rounded-2xl border flex items-center gap-3 text-left transition-all active:scale-95 ${activeTab === 'quotes' ? 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-300 dark:border-indigo-800' : 'bg-slate-50 dark:bg-zinc-800 border-slate-100 dark:border-zinc-700'}`}>
+                  <div className="w-10 h-10 rounded-xl bg-indigo-500 text-white flex items-center justify-center shrink-0"><Quote className="text-xl" /></div>
+                  <div><div className="font-bold text-sm text-slate-800 dark:text-zinc-100">Câu Nói</div><div className="text-[10px] text-slate-400">Góc cảm hứng</div></div>
+                </button>
+                <button onClick={() => { setActiveTab('lifeweeks'); setIsMoreMenuOpen(false); }} className={`p-4 rounded-2xl border flex items-center gap-3 text-left transition-all active:scale-95 ${activeTab === 'lifeweeks' ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800' : 'bg-slate-50 dark:bg-zinc-800 border-slate-100 dark:border-zinc-700'}`}>
+                  <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0"><Hourglass className="text-xl" /></div>
+                  <div><div className="font-bold text-sm text-slate-800 dark:text-zinc-100">Đời Người</div><div className="text-[10px] text-slate-400">Bảng tuần cuộc đời</div></div>
+                </button>
+                <button onClick={() => { setActiveTab('profile'); setIsMoreMenuOpen(false); }} className={`p-4 rounded-2xl border flex items-center gap-3 text-left transition-all active:scale-95 ${activeTab === 'profile' ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-300 dark:border-blue-800' : 'bg-slate-50 dark:bg-zinc-800 border-slate-100 dark:border-zinc-700'}`}>
+                  <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0"><User className="text-xl" /></div>
+                  <div><div className="font-bold text-sm text-slate-800 dark:text-zinc-100">Hồ Sơ</div><div className="text-[10px] text-slate-400">Cài đặt, PIN & Đồng bộ</div></div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* SMART SAVE BUTTON */}
+          <div className={`fixed bottom-24 left-0 right-0 p-4 z-50 pointer-events-none transition-all duration-300 ${isProfileDirty || profileSaveStatus ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
+            <div className="max-w-md mx-auto flex items-center justify-center pointer-events-auto">
+              {profileSaveStatus ? ( <div className="flex items-center gap-2 text-green-700 font-medium py-3 px-6 bg-green-100/95 rounded-full shadow-lg border border-green-200"><CheckCircle2 className="text-lg" /> {profileSaveStatus}</div> ) : (
+                <button onClick={handleSaveProfile} className="bg-slate-900/95 active:scale-95 text-white font-semibold py-3.5 px-8 rounded-full flex items-center gap-2 transition-all shadow-xl">
+                  <Save className="text-lg" /> Lưu Thay Đổi Mới
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* BOTTOM NAV GỌN GÀNG 5 NÚT */}
+          <nav className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 pb-safe z-40 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.05)]">
+            <div className="max-w-md mx-auto grid grid-cols-5 items-center px-1 pt-1">
+              <button onClick={() => { setActiveTab('home'); setIsMoreMenuOpen(false); }} className={`flex flex-col items-center justify-center py-2.5 gap-1 transition-all ${activeTab === 'home' && !isMoreMenuOpen ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-400'}`}>
+                <Home className="text-xl" />
+                <span className="text-[9px] font-bold uppercase tracking-wider">Trang Chủ</span>
+              </button>
+              <button onClick={() => { setActiveTab('calendar'); setIsMoreMenuOpen(false); }} className={`flex flex-col items-center justify-center py-2.5 gap-1 transition-all ${activeTab === 'calendar' && !isMoreMenuOpen ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-400'}`}>
+                <CalendarIcon className="text-xl" />
+                <span className="text-[9px] font-bold uppercase tracking-wider">Lịch</span>
+              </button>
+              <button onClick={() => { setActiveTab('habits'); setIsMoreMenuOpen(false); }} className={`flex flex-col items-center justify-center py-2.5 gap-1 transition-all ${activeTab === 'habits' && !isMoreMenuOpen ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-400'}`}>
+                <Activity className="text-xl" />
+                <span className="text-[9px] font-bold uppercase tracking-wider">Thói Quen</span>
+              </button>
+              <button onClick={() => { setActiveTab('wishlist'); setIsMoreMenuOpen(false); }} className={`flex flex-col items-center justify-center py-2.5 gap-1 transition-all ${activeTab === 'wishlist' && !isMoreMenuOpen ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-400'}`}>
+                <ListTodo className="text-xl" />
+                <span className="text-[9px] font-bold uppercase tracking-wider">Mục Tiêu</span>
+              </button>
+              <button onClick={() => setIsMoreMenuOpen(p => !p)} className={`flex flex-col items-center justify-center py-2.5 gap-1 transition-all ${(isMoreMenuOpen || isExtraTabActive) ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-400'}`}>
+                <SquaresFour className="text-xl" />
+                <span className="text-[9px] font-bold uppercase tracking-wider">Mở Rộng</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
